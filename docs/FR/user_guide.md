@@ -13,7 +13,7 @@ Lorsque les procédures Banff sont exécutées séquentiellement dans le cadre d
 
 Le guide de l'utilisateur de Banff utilise souvent la terminologie qui provient du [**Modèle générique de vérification statistique des données** (MGVSD)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). L'utilisateur est encouragé à se référer au MGVDS pour la terminologie commune relative aux concepts de VDS.
 
-Le package Banff a été écrit et testé pour prendre en charge les versions 3.10, 3.11, 3.12 et 3.13 de Python.
+Le package Banff a été écrit et testé pour prendre en charge les versions 3.11, 3.12, 3.13 et 3.14 de Python.
 
 # Table des matières
 

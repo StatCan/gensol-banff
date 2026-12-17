@@ -22,7 +22,7 @@ When running Banff procedures in sequence as part of an SDE process flow, users 
 
 The Banff user guide often uses terminology from the [Generic Statistical Data Editing Model (GSDEM)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Users are encouraged to reference the GSDEM for common terminology regarding SDE concepts.
 
-The Banff package has been written and tested to support Python versions 3.10, 3.11, 3.12 and 3.13.
+The Banff package has been written and tested to support Python versions 3.11, 3.12, 3.13 and 3.14.
 
 ## Installation
 
@@ -97,7 +97,7 @@ Lorsque les procédures Banff sont exécutées séquentiellement dans le cadre d
 
 Le guide d'utilisation de Banff utilise souvent la terminologie du [Modèle générique de vérification statistique des données (MGVSD)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Les utilisateurs sont encouragés à se référer au MGVSD pour la terminologie commune relative aux concepts de VSD.
 
-Le package Banff a été écrit et testé pour prendre en charge les versions 3.10, 3.11, 3.12 et 3.13 de Python.
+Le package Banff a été écrit et testé pour prendre en charge les versions 3.11, 3.12, 3.13 et 3.14 de Python.
 
 ## Installation
 
