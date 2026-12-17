@@ -13,7 +13,7 @@ When running Banff procedures in sequence as part of an SDE process flow, users 
 
 The Banff user guide often uses terminology from the [Generic Statistical Data Editing Model (GSDEM)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Users are encouraged to reference the GSDEM for common terminology regarding SDE concepts.
 
-The Banff package has been written and tested to support Python versions 3.10, 3.11, 3.12 and 3.13.
+The Banff package has been written and tested to support Python versions 3.11, 3.12, 3.13 and 3.14.
 
 # Table of contents
 

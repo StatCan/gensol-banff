@@ -27,6 +27,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    if: false # Disable for now since we got rid of docs/html, but leave stage in case we revisit in future
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
