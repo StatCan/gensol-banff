@@ -1,10 +1,10 @@
 import pytest
-from banff.testing import pytest_massimpu
+from banff.testing import massimpu
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_massimpu_l06_a(capfd, massimpu_indata_03_char_ident):
-    pytest_massimpu(
+def test_massimpu_l06_a(massimpu_indata_03_char_ident):
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03_char_ident,
         min_donors=2,
@@ -15,17 +15,15 @@ def test_massimpu_l06_a(capfd, massimpu_indata_03_char_ident):
         by="ident",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_l06_a.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas_exact="ERROR: The lists of variables of the unit_id and by statements are mutually exclusive."
+        msg_list_contains_exact="ERROR: The lists of variables of the unit_id and by statements are mutually exclusive."
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_massimpu_l06_b(capfd, massimpu_indata_03_char_ident):
-    pytest_massimpu(
+def test_massimpu_l06_b(massimpu_indata_03_char_ident):
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03_char_ident,
         min_donors=2,
@@ -35,17 +33,15 @@ def test_massimpu_l06_b(capfd, massimpu_indata_03_char_ident):
         must_match="Q2 staff",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_l06_b.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="ERROR: The lists of variables of the must_impute and must_match statements are mutually exclusive."
+        msg_list_contains="ERROR: The lists of variables of the must_impute and must_match statements are mutually exclusive."
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_massimpu_l06_c(capfd, massimpu_indata_03_char_ident):
-    pytest_massimpu(
+def test_massimpu_l06_c(massimpu_indata_03_char_ident):
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03_char_ident,
         min_donors=2,
@@ -56,17 +52,15 @@ def test_massimpu_l06_c(capfd, massimpu_indata_03_char_ident):
         by="Q2",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_l06_c.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="ERROR: The lists of variables of the must_impute and by statements are mutually exclusive."
+        msg_list_contains="ERROR: The lists of variables of the must_impute and by statements are mutually exclusive."
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_massimpu_l06_d(capfd, massimpu_indata_03_char_ident):
-    pytest_massimpu(
+def test_massimpu_l06_d(massimpu_indata_03_char_ident):
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03_char_ident,
         min_donors=2,
@@ -77,21 +71,19 @@ def test_massimpu_l06_d(capfd, massimpu_indata_03_char_ident):
         by="staff",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_l06_d.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="ERROR: The lists of variables of the must_match and by statements are mutually exclusive."
+        msg_list_contains="ERROR: The lists of variables of the must_match and by statements are mutually exclusive."
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_performance_test
-def test_massimpu_l11(capfd, massimpu_indata_05):
+def test_massimpu_l11(massimpu_indata_05):
     """
     WARNING: this implementation of the L11 test case does not actually validate the 
     output values, it is instead used only for performance measurement purposes
     """
-    pytest_massimpu(
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_05,
         min_donors=1,
@@ -106,18 +98,17 @@ def test_massimpu_l11(capfd, massimpu_indata_05):
         no_by_stats=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_performance_test
-def test_massimpu_l12(capfd, massimpu_indata_05):
+def test_massimpu_l12(massimpu_indata_05):
     """
     WARNING: this implementation of the L12 test case does not actually validate the 
     output values, it is instead used only for performance measurement purposes
     """
-    pytest_massimpu(
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_05,
         min_donors=1,
@@ -132,6 +123,5 @@ def test_massimpu_l12(capfd, massimpu_indata_05):
         no_by_stats=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True
     )

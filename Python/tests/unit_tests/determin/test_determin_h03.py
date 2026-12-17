@@ -1,9 +1,9 @@
 import pytest
-from banff.testing import pytest_determin
+from banff.testing import determin
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_determin_h03(capfd, determin_indata_05, determin_instatus_02, determin_outdata_02, determin_outstatus_03):
+def test_determin_h03(determin_indata_05, determin_instatus_02, determin_outdata_02, determin_outstatus_03):
     #### arrange
     determin_indata_05.loc[1, 'TOT1'] = 102.1
     determin_instatus_02.loc[12, 'STATUS'] = 'FTI'
@@ -11,7 +11,7 @@ def test_determin_h03(capfd, determin_indata_05, determin_instatus_02, determin_
 
 
     #### act
-    pytest_determin(
+    determin(
         # Outlier Parameters
         indata=determin_indata_05,
         instatus=determin_instatus_02,
@@ -22,7 +22,6 @@ def test_determin_h03(capfd, determin_indata_05, determin_instatus_02, determin_
         trace=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         expected_warning_count=1,
         rc_should_be_zero=True,
         expected_outdata=determin_outdata_02,

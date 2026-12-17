@@ -4,11 +4,11 @@ import pytest
 import banff.testing as banfftest
 
 @pytest.mark.m_auto_pass
-def test_auto_remove_by_vars(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_auto_remove_by_vars(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """Demonstrate automatic removal of BY variables from expected output datasets
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -22,10 +22,8 @@ def test_auto_remove_by_vars(capfd, donorimp_indata_04, donorimp_instatus_02, do
         unit_id="ident",
         data_excl_var="toexcl",
         by="area staff",
-        capture=None, # this suppresses procedure console output
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=None, # disable this check
         expected_error_count=None, # disable this check
         expected_warning_count=None, # disable this check
@@ -34,13 +32,13 @@ def test_auto_remove_by_vars(capfd, donorimp_indata_04, donorimp_instatus_02, do
         expected_outmatching_fields=donorimp_outmatching_fields_01,
     )
 
-def test_find_value_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_find_value_difference(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """Demonstrate identification of differing values in otherwise equal datasets
     """
 
     donorimp_outdata_02.loc[0, 'Q4'] = 100
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -54,10 +52,8 @@ def test_find_value_difference(capfd, donorimp_indata_04, donorimp_instatus_02, 
         unit_id="ident",
         data_excl_var="toexcl",
         by="area staff",
-        capture=None, # this suppresses procedure console output
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=None, # disable this check
         expected_error_count=None, # disable this check
         expected_warning_count=None, # disable this check
@@ -66,14 +62,14 @@ def test_find_value_difference(capfd, donorimp_indata_04, donorimp_instatus_02, 
         expected_outmatching_fields=donorimp_outmatching_fields_01,
     )
 
-def test_find_size_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_find_size_difference(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """Demonstrate identification of missing column or row
     """
 
     donorimp_outmatching_fields_01.drop(columns=['STATUS'], inplace=True)
     donorimp_outmatching_fields_01.drop(index=0, inplace=True)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -87,10 +83,8 @@ def test_find_size_difference(capfd, donorimp_indata_04, donorimp_instatus_02, d
         unit_id="ident",
         data_excl_var="toexcl",
         by="area staff",
-        capture=None, # this suppresses procedure console output
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=None, # disable this check
         expected_error_count=None, # disable this check
         expected_warning_count=None, # disable this check
@@ -99,13 +93,13 @@ def test_find_size_difference(capfd, donorimp_indata_04, donorimp_instatus_02, d
         expected_outmatching_fields=donorimp_outmatching_fields_01,
     )
 
-def test_case_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_case_difference(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """Demonstrate case sensitivity for column names
     """
 
     donorimp_outstatus_01.rename(columns={'STATUS': 'status'}, inplace=True)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -119,10 +113,8 @@ def test_case_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donori
         unit_id="ident",
         data_excl_var="toexcl",
         by="area staff",
-        capture=None, # this suppresses procedure console output
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=None, # disable this check
         expected_error_count=None, # disable this check
         expected_warning_count=None, # disable this check
@@ -131,11 +123,11 @@ def test_case_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donori
         expected_outmatching_fields=donorimp_outmatching_fields_01,
     )
 
-def test_type_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_03, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_type_difference(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_03, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """Demonstrate detection of datatype difference 
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -149,10 +141,8 @@ def test_type_difference(capfd, donorimp_indata_04, donorimp_instatus_02, donori
         unit_id="ident",
         data_excl_var="toexcl",
         by="area staff",
-        capture=None, # this suppresses procedure console output
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=None, # disable this check
         expected_error_count=None, # disable this check
         expected_warning_count=None, # disable this check

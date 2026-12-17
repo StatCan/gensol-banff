@@ -9,13 +9,13 @@ import pytest
 import pyarrow as pa
 
 @pytest.mark.m_auto_pass
-def test_outlier_excl_where_a(capfd, outlierdata_f, outlierhist_f, expected_stats_1, expected_stats_2):
+def test_outlier_excl_where_a(outlierdata_f, outlierhist_f, expected_stats_1, expected_stats_2):
     """Run user guide example 4 as-is, validate expected statistics"""
     # create Banff call 
-    banff_call= banfftest.pytest_outlier(
+    banff_call= banfftest.outlier(
         indata=outlierdata_f,
         indata_hist=outlierhist_f,
-        method="sigmagap",
+        method="sg",
         beta_i=0.5,
         beta_e=0.3,
         unit_id="ident",
@@ -23,7 +23,6 @@ def test_outlier_excl_where_a(capfd, outlierdata_f, outlierhist_f, expected_stat
         with_var="X01 X01",
         by="Prov",
 
-        pytest_capture=capfd,
         expected_warning_count=8,
         msg_list_contains=[
             expected_stats_1,
@@ -32,13 +31,13 @@ def test_outlier_excl_where_a(capfd, outlierdata_f, outlierhist_f, expected_stat
     )
 
 @pytest.mark.m_auto_pass
-def test_outlier_excl_where_b(capfd, outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
+def test_outlier_excl_where_b(outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
     """Run user guide example 4 dropping negative values, validate difference in statistics"""
     # create Banff call 
-    banff_call= banfftest.pytest_outlier(
+    banff_call= banfftest.outlier(
         indata=outlierdata_f,
         indata_hist=outlierhist_f,
-        method="sigmagap",
+        method="sg",
         beta_i=0.5,
         beta_e=0.3,
         unit_id="ident",
@@ -47,7 +46,6 @@ def test_outlier_excl_where_b(capfd, outlierdata_f, outlierhist_f, different_sta
         by="Prov",
         exclude_where_indata="X01<0 or X02 < 0",
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         msg_list_contains=[
             different_stats_1,
@@ -56,15 +54,15 @@ def test_outlier_excl_where_b(capfd, outlierdata_f, outlierhist_f, different_sta
     )
 
 @pytest.mark.m_auto_pass
-def test_outlier_excl_where_c(capfd, outlierdata_f, outlierhist_f, expected_stats_1, expected_stats_2):
+def test_outlier_excl_where_c(outlierdata_f, outlierhist_f, expected_stats_1, expected_stats_2):
     """Run user guide example 4 as-is, validate expected statistics
     
     Passing empty string for `exclude_where...` should be ignored"""
     # create Banff call 
-    banff_call= banfftest.pytest_outlier(
+    banff_call= banfftest.outlier(
         indata=outlierdata_f,
         indata_hist=outlierhist_f,
-        method="sigmagap",
+        method="sg",
         beta_i=0.5,
         beta_e=0.3,
         unit_id="ident",
@@ -74,9 +72,7 @@ def test_outlier_excl_where_c(capfd, outlierdata_f, outlierhist_f, expected_stat
         exclude_where_indata=" ",
 
         trace=True,  # verbose logging
-        capture=True,  # so pytest can capture python logging statements
 
-        pytest_capture=capfd,
         expected_warning_count=8,
         msg_list_contains=[
             "Ignoring option `exclude_where_indata=",
@@ -86,14 +82,14 @@ def test_outlier_excl_where_c(capfd, outlierdata_f, outlierhist_f, expected_stat
     )
 
 @pytest.mark.m_auto_pass
-def test_outlier_excl_where_d(capfd, outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
+def test_outlier_excl_where_d(outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
     """Run user guide example 4 passing a `exclude_where_indata` with disallowed ';' character"""
     # create Banff call 
     try:
-        banff_call= banfftest.pytest_outlier(
+        banff_call= banfftest.outlier(
             indata=outlierdata_f,
             indata_hist=outlierhist_f,
-            method="sigmagap",
+            method="sg",
             beta_i=0.5,
             beta_e=0.3,
             unit_id="ident",
@@ -102,7 +98,6 @@ def test_outlier_excl_where_d(capfd, outlierdata_f, outlierhist_f, different_sta
             by="Prov",
             exclude_where_indata="X01<0 or X02 < 0;",
 
-            pytest_capture=capfd,
             expected_warning_count=4,
             msg_list_contains=[
                 different_stats_1,
@@ -115,16 +110,16 @@ def test_outlier_excl_where_d(capfd, outlierdata_f, outlierhist_f, different_sta
         raise AssertionError("Procedure should have raised a ValueError")
 
 @pytest.mark.m_auto_pass
-def test_outlier_excl_where_e(capfd, outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
+def test_outlier_excl_where_e(outlierdata_f, outlierhist_f, different_stats_1, different_stats_2):
     """Run user guide example 4 passing invalid `exclude_where_indata_hist`, which is only supported by estimator.  
     
     An exception should be raised"""
     # create Banff call 
     try:
-        banff_call= banfftest.pytest_outlier(
+        banff_call= banfftest.outlier(
             indata=outlierdata_f,
             indata_hist=outlierhist_f,
-            method="sigmagap",
+            method="sg",
             beta_i=0.5,
             beta_e=0.3,
             unit_id="ident",
@@ -133,7 +128,6 @@ def test_outlier_excl_where_e(capfd, outlierdata_f, outlierhist_f, different_sta
             by="Prov",
             exclude_where_indata_hist="X01<0 or X02 < 0",
 
-            pytest_capture=capfd,
             expected_warning_count=4,
             msg_list_contains=[
                 different_stats_1,

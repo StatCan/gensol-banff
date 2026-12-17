@@ -11,6 +11,7 @@ conversion time with output size, etc.
 # 3rd party libraries
 import json
 from enum import IntEnum
+from pathlib import Path
 
 import nanoarrow as na
 import pandas as pd
@@ -32,11 +33,14 @@ feather_mmap_mode = IntEnum(
         "pa_feather_mmap",  # memory map with `feather.read_table` method
         "pa_feather_nommap",  # no memory map with `feather.read_table` method
 ])
-OPT_feather_mmap_mode_default = feather_mmap_mode.pa_ipc_mmap
+OPT_feather_mmap_mode_default = feather_mmap_mode.pa_feather_mmap
 OPT_feather_mmap_mode = OPT_feather_mmap_mode_default
 
 OPT_parquet_use_mmap_default=False
 OPT_parquet_use_mmap=OPT_parquet_use_mmap_default
+
+OPT_arrowipc_use_mmap_default=True
+OPT_arrowipc_use_mmap=OPT_arrowipc_use_mmap_default
 
 # For analyzing Dataset Specifications
 #   Users may specify in/output datasets as file paths, these lists match
@@ -47,6 +51,7 @@ file_ext_parquet = [".parquet", ".parq"]
 file_ext_sas     = [".sas7bdat"]
 file_ext_csv  = [".csv"]
 file_ext_feather = [".feather"]
+file_ext_arrowipc = [".arrow"]  # does NOT include `.arrows` which is for arrow ipc STREAMING format, not FILE format
 # list of supported object type "identifiers"
 #   Should match documentation's "Table of Supported Objects"
 obj_id_pandas = ["pandas", "dataframe", "pandas dataframe"]
@@ -86,14 +91,33 @@ def get_default_output_spec():
 
 def set_default_output_spec(new_spec):
     """Set default output output dataset specification to a supported object type identifier."""
-    supported_specs = obj_id_pandas + obj_id_pyarrow
-
-    if new_spec not in supported_specs:
-        mesg = _("Specification '{}' not supported, must use one of '{}'").format(new_spec, supported_specs)
-        raise ValueError(mesg)
+    validate_output_spec(new_spec)
 
     global default_output_specification
     default_output_specification = new_spec
+
+def validate_output_spec(spec):
+    """Validate that output specification is supported."""
+    if spec not in supported_output_obj_id:
+        mesg = _("Specification '{}' not supported, must use one of '{}'").format(spec, supported_output_obj_id)
+        raise ValueError(mesg)
+
+# Disable/Enable the split_blocks option when converting a PAT to Pandas DF
+OPT_pandas_use_split_blocks_default=True
+OPT_pandas_use_split_blocks=OPT_pandas_use_split_blocks_default
+
+def get_OPT_split_blocks() -> bool:
+    """Return current split_blocks option setting."""
+    return OPT_pandas_use_split_blocks
+
+def set_OPT_split_blocks(new_opt: bool) -> None:
+    """Set OPT_pandas_use_split_blocks to a supported value."""
+    if new_opt not in (True, False):
+        mesg = _("Option OPT_pandas_use_split_blocks only supports boolean values, '{}' is not supported.").format(new_opt)
+        raise ValueError(mesg)
+
+    global OPT_pandas_use_split_blocks
+    OPT_pandas_use_split_blocks = new_opt
 
 def DF_from_csv_file(file_path):
     """Load CSV file into Pandas DataFrame."""
@@ -203,6 +227,36 @@ def dict_to_json(some_dict):
         mesg = _("Unexpected error occurred while converting `{}` to `{}`").format("dict", "JSON")
         raise TypeConverterError(mesg) from e
 
+def PAT_from_arrowipc_file(
+        file_path,
+        memory_map : bool | None = None,
+):
+    """Load Arrow IPC file into PyArrow Table (PAT).
+
+    `memory_map`:   Whether or not to use memory mapping.What memory map option to use.
+                    Can be `True`, `False`, or a `none` (unspecified) to get default behaviour.
+    """
+    if isinstance(file_path, Path):
+        file_path = str(file_path)
+    if memory_map is None:  # if True, use default
+        memory_map = OPT_arrowipc_use_mmap
+    elif not isinstance(memory_map, bool):
+        raise TypeError
+
+    try:
+        if memory_map:
+            with pa.memory_map(str(file_path), "r") as source:
+                pa_t = pa.ipc.open_file(source).read_all()
+        else:
+            with pa.OSFile(str(file_path), "r") as source:
+                pa_t = pa.ipc.open_file(source).read_all()
+
+    except Exception as e:
+        mesg = _("Unexpected error occurred while loading {} file: '{}'").format("Arrow IPC", file_path)
+        raise TypeConverterError(mesg) from e
+    else:
+        return pa_t
+
 def PAT_from_parquet_file(
         file_path,
         memory_map: bool | None = None,
@@ -253,34 +307,26 @@ def PAT_from_feather_file(
     `memory_map`:   What memory map option to use.
                     Can be `True`, `False`, or a member of `feather_mmap_mode`.
                     If unspecified, uses global `OPT_feather_mmap_mode`.
-
-    NOTE: memory map modes
-        uncertain whether the `pa.memory_map()` with `pa.ipc.open_file(...).read_all()` method
-        ends up using RAM or not, compared to `pa.feather.read_table(..., memory_map=True)`
-        see https://arrow.apache.org/cookbook/py/io.html#memory-mapping-arrow-arrays-from-disk
     """
-    if memory_map is True:  # if True, use ipc mmap
-        memory_map = feather_mmap_mode.pa_ipc_mmap
+    if memory_map is True:  # if True, use feather reader
+        memory_map = feather_mmap_mode.pa_feather_mmap
     elif memory_map is False:  # if Fasle, no memory map
         memory_map = feather_mmap_mode.pa_feather_nommap
     elif memory_map is None:  # if unspecified, use global option
         memory_map = OPT_feather_mmap_mode
-        if memory_map not in feather_mmap_mode:  # if global option invalid, use default
-            memory_map = OPT_feather_mmap_mode_default
 
     try:
         match memory_map:
             case feather_mmap_mode.pa_ipc_mmap:
-                with pa.memory_map(file_path, "r") as source:
-                    pa_t = pa.ipc.open_file(source).read_all()
+                pa_t = PAT_from_arrowipc_file(file_path, memory_map=True)
             case feather_mmap_mode.pa_feather_mmap:
                 pa_t = pyarrow.feather.read_table(
-                    source=file_path,
+                    source=str(file_path),
                     memory_map=True,
                 )
             case feather_mmap_mode.pa_feather_nommap:
                 pa_t = pyarrow.feather.read_table(
-                    source=file_path,
+                    source=str(file_path),
                     memory_map=False,
                 )
     except Exception as e:
@@ -310,13 +356,27 @@ def PAT_to_DF(pa_t):
       see https://arrow.apache.org/docs/python/pandas.html#reducing-memory-use-in-table-to-pandas
     Uses `types_mapper` to ensure pandas uses `string`, not `object` for string data.
     """
+    split_blocks = OPT_pandas_use_split_blocks
+    if split_blocks not in (True, False):  # if global option invalid, use default
+        split_blocks = OPT_pandas_use_split_blocks_default
+
     try:
         return pa_t.to_pandas(
-            split_blocks=True,
+            split_blocks=split_blocks,
             types_mapper=type_mapping_arrow_pandas_string.get,
         )
     except Exception as e:
         mesg = _("Unexpected error occurred while converting `{}` to `{}`").format("pyarrow.Table", "pandas.DataFrame")
+        raise TypeConverterError(mesg) from e
+
+
+def PAT_to_arrowipc_file(dataset, destination):
+    """Write PyArrow Table to arrow IPC file."""
+    try:
+        with pa.ipc.new_file(str(destination), dataset.schema) as writer:
+            writer.write_table(dataset)
+    except Exception as e:
+        mesg = _("Unexpected error occurred while writing `{}` to {} file: '{}'").format("pyarrow.Table", "Arrow IPC", destination)
         raise TypeConverterError(mesg) from e
 
 def PAT_to_csv_file(
@@ -355,6 +415,13 @@ def PAT_to_parquet_file(dataset, destination):
     except Exception as e:
         mesg = _("Unexpected error occurred while writing `{}` to {} file: '{}'").format("pyarrow.Table", "Parquet", destination)
         raise TypeConverterError(mesg) from e
+
+def SAS_file_to_arrowipc_file(file_path, destination):
+    """Read SAS file and write to Arrow IPC file."""
+    pa_t = DF_to_PAT(
+        DF_from_sas_file(file_path),
+    )
+    PAT_to_arrowipc_file(dataset=pa_t, destination=destination)
 
 def SAS_file_to_feather_file(file_path, destination):
     """Read SAS file and write to feather file."""

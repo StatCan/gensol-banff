@@ -48,7 +48,7 @@ Pour plus d'information sur le contenu des données de sortie, se référer au d
 | Parameter       | Python type  | Description                 | 
 | ----------------| -------------| --------------------------- |
 | unit_id         | chaîne de caractères | Identifier la variable clé (identifiant de l'unité) dans indata. Obligatoire.<br><br> unit_id devra être unique pour chaque enregistrement. Les enregistrements ayant une valeur manquante seront écartés avant le traitement. |
-| method          | chaîne de caractères | Méthode à utiliser dans la détection des valeurs aberrantes ('CURRENT', 'RATIO', 'HISTORIC' or 'SIGMAGAP'). Obligatoire.<br><br> La méthode de l'écart-sigma (SG) est appliquée lorsque  `method='SIGMAGAP'`, sinon c'est la méthode Hidiroglou-Berthelot (HB) qui est utilisée; veuillez vous référer aux notes pour plus d'information.|
+| method          | chaîne de caractères | Méthode à utiliser dans la détection des valeurs aberrantes. Les options disponibles sont `"HB"` pour la méthode Hidiroglou-Berthelot ou `"SG"` pour la méthode Sigma-Gap. Obligatoire. |
 | var             | chaîne de caractères | Variables qui font l'objet de la détection des valeurs aberrantes. <br><br> `var` devient obligatoire lorsque les variables historiques ou auxiliaires sont utilisées. Si elles ne le sont pas, `var` peut être omise, auquel cas toutes les variables numériques dans indata (à l'exception de celles utilisées pour définir les groupes de partition *by*) seront considérées dans la détection des valeurs aberrantes. <br><br> Exemple: `var = "Revenu Depenses"` |
 | with_var        | chaîne de caractères | Variables historiques ou auxiliaires.<br><br> Le nombre de variables listées dans `with_var` doit être le même que celui des variables listées dans `var`. Les variables `with_var` sont lues à partir de indata_hist si ces données sont utilisées, sinon elles sont lues à partir de indata. Lorsque `var` et `with_var` sont identiques (i.e. chaque variable dans `var` a son équivalente historique avec le même nom dans indata_hist), alors `with_var` peut être omis. |
 | weight          | chaîne de caractères          | Variable à utiliser dans la pondération.<br><br> le poids est au niveau de l'enregistrement et doit avoir une valeur pour chacun. `weight` sera multiplié par les valeurs des variables qui font l'objet de la détection des valeurs aberrantes. Lorsqu'un enregistrement dans indata a un poids est manquant, il sera écarté de la détection des valeurs aberrantes.|
@@ -63,6 +63,8 @@ Pour plus d'information sur le contenu des données de sortie, se référer au d
 | beta_i          | flottant        | Multiplicateur de l'intervalle d'imputation de SG (non-négatif).<br><br> 0<`beta_e`<`beta_i`. `beta_i` devient obligatoire lorsque `beta_e` n'est pas spécifié.|
 | beta_e          | flottant        | Multiplicateur de l'intervalle d'exclusion de SG (non-négatif).<br><br> 0<`beta_e`<`beta_i`. `beta_e` devient obligatoire lorsque `beta_i` n'est pas spécifié. |
 | sigma           | chaîne de caractères | Écart-type ('MAD' or 'STD') à calculer. Par défaut: 'MAD'.<br><br> MAD: écart médian absolu; STD: écart-type classique. |
+| lower_p           | int          | Le centile inférieur à utiliser pour calculer les limites selon la méthode HB, si l'on n'utilise pas Q1. Doit être compris dans l'intervalle $(0,50)$. Valeur par défaut = 25 ou 100 - `upper_p` si ce dernier est spécifié. |
+| upper_p           | int          | Le percentile supérieur à utiliser pour le calcul des limites selon la méthode HB, si Q3 n'est pas utilisé. Doit être compris dans l'intervalle $(50,100)$. Valeur par défaut = 75 ou 100 - `lower_p` si ce dernier est spécifié. |
 | outlier_stats   | booléen         | Ajoute de l'information additionnelle aux données de sortie outstatus_detailed, incluant les bornes des intervalles d'exclusion et d'imputation. Par défaut: False.|
 | accept_zero     | booléen         | Traite les valeurs nulles comme des valeurs valides. Par défaut: False lorsque des variables historiques ou auxiliaires sont utilisées, True sinon. |
 | accept_negative | booléen              | Traite les valeurs négatives comme des valeurs valides. Par défaut: False. <br><br> Par défaut, la règle de positivité est ajoutée pour chaque variable dans la liste des règles de vérification; ce paramètre permet à l'utilisateur d'enlever cette restriction. L'utilisateur peut aussi ajouter la règle de positivité de manière individuelle pour chaque variable qui la requiert. |
@@ -76,20 +78,21 @@ Pour plus d'information sur le contenu des données de sortie, se référer au d
 
 L'identification des valeurs aberrantes aux fins d'imputation ou d'exclusion requiert des seuils spécifiés par l'utilisateur. Il n'y a pas de valeur par défaut ou de suggestion pour ces valeurs; elles dépendent entièrement des critères que l'utilisateur utilise pour considérer une valeur comme extrême. Au moins un seuil doit être spécifié pour chaque méthode: `mii` ou `mei` pour la méthode HB, et `beta_i` ou `beta_e` pour la méthode SG.
 
-### Spécifier la méthode de détection des valeurs aberrantes
+### Détection des valeurs aberrantes pour les ratios de variables
 
-La paramètre `method` permet de spécifier la détection des valeurs aberrantes de plusieurs manières, que ce soit pour des variables individuelles ou des ratios, avec ou sans données historiques. Ceci dépend de la combinaison des paramètres `method`, `var`, et `with_var`, et si `indata_hist` est fourni ou non:
+Pour les deux méthodes de détection des valeurs aberrantes (HB et SG), celles-ci peuvent être appliquées soit à des variables individuelles, soit à des ratios de variables, avec ou sans données historiques. La spécification d’un fichier historique (`indata_hist`) entraînera toujours une détection des valeurs aberrantes appliquée à une tendance historique, tandis que le paramètre `with_var` peut être utilisé pour spécifier des dénominateurs provenant soit de l’ensemble de données actuel, soit de l’ensemble de données historiques. Les combinaisons possibles et les actions qui en découlent sont résumées dans le tableau suivant :
 
-| Pour faire ceci: | Paramètre `method` | Paramètre `with_var` | `indata_hist` fourni |
-| ---------------- | ------------------ | -------------------- | ---------------------|
-| Appliquer la méthode HB aux données courantes          | `"CURRENT"`  | Non | Non   |
-| Appliquer la méthode HB au ratio des données courantes | `"RATIO"`    | Oui | Non   |
-| Appliquer la méthode HB aux tendances historiques      | `"CURRENT"`  | Oui | Oui   |
-| Appliquer la méthode SG aux données courantes          | `"SIGMAGAP"` | Non | Non   |
-| Appliquer la méthode SG au ratio des données courantes | `"SIGMAGAP"` | Oui | Non   |
-| Appliquer la méthode SG aux tendances historiques      | `"SIGMAGAP"` | Oui | Oui   |
+| `with_var` spécifié ? | `indata_hist` spécifié ? | Résultat |
+| --------------------- | ------------------------ | ------ |
+| Non                    | Non                       | La détection des valeurs aberrantes est appliquée aux variables (`var`) provenant des données actuelles (`indata`). |
+| Oui                   | Non                       | La détection des valeurs aberrantes est appliquée à un ratio de variables à partir des données actuelles (`indata`), en utilisant `var` pour le numérateur et `with_var` pour le dénominateur. |
+| Non                    | Oui                      | La détection des valeurs aberrantes est appliquée à une tendance historique, en utilisant `var` à la fois pour le numérateur (issu de `indata`) et le dénominateur (issu de `indata_hist`). |
+| Oui                   | Oui                      | La détection des valeurs aberrantes est appliquée à un ratio historique, en utilisant `var` pour le numérateur (à partir de `indata`) et `with_var` pour le dénominateur (à partir de `indata_hist`). |
 
 La méthode de détection des valeurs aberrantes est toujours appliquée aux variables listées dans `var`. (Si `var` n'est pas spécifié, la détection des valeurs aberrantes sera effectuée pour les variables numériques dans indata, à l'exception de celles listées dans le paramètre `by`.) Pour appliquer la détection des valeurs aberrantes sur un ratio de variables, spécifier la liste des numérateurs dans `var` et la liste des dénominateurs dans `with_var`; la procédure passera à travers les pairs dans l'ordre spécifié. (Noter qu'il est possible de lister les même variables plusieurs fois dans `var` comme dans `with_var`.)
 
-Lorsque indata_hist est fourni, la procédure utilisera les données courantes (provenant de indata) comme numérateurs et les données historiques (provenant de `indata_hist`) comme dénominateurs. Lorsque `with_var` n'est pas spécifié, la procédure utilisera les mêmes variables au numérateur et au dénominateur.
+Lorsque `indata_hist` est fourni, la procédure utilisera les données courantes (provenant de `indata`) comme numérateurs et les données historiques (provenant de `indata_hist`) comme dénominateurs. Lorsque `with_var` n'est pas spécifié, la procédure utilisera les mêmes variables au numérateur et au dénominateur.
 
+### Centiles spécifiés par l'utilisateur
+
+Par défaut, la méthode de détection des valeurs aberrantes de Hidiroglou-Berthelot identifie les valeurs aberrantes en fonction de leur distance par rapport à la médiane, mesurée par rapport à la distance interquartile inférieure $M - Q1$ ou à la distance interquartile supérieure $Q3 - M$. Lors du calcul de cet intervalle, l'utilisateur peut, s'il le souhaite, remplacer $Q1$ et $Q3$ par les centiles `lower_p` et `upper_p`. Si un seul est spécifié, la procédure attribuera automatiquement à l’autre sa valeur complémentaire (par rapport à 100) afin de préserver la symétrie ; par exemple, si `lower_p = 20` et que `upper_p` n’est pas spécifié, la procédure définira `upper_p = 80`. Les utilisateurs peuvent définir des limites asymétriques en spécifiant les deux, ou laisser les deux champs vides pour utiliser les valeurs par défaut de $Q1$ (`lower_p = 25`) et $Q3$ (`upper_p = 75`).

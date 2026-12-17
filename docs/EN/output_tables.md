@@ -212,9 +212,9 @@ Summary information about outlier detection, including observation counts, statu
 | NRejected_AuxVarMissing  | Number of observations rejected because auxiliary variable is missing. |
 | NRejected_AuxVarZero     | Number of observations rejected because auxiliary variable is zero.    |
 | NRejected_AuxVarNegative | Number of observations rejected because auxiliary variable is negative. |
-| Q1     | First quartile (HB Method).            |
+| LowerPercentile | Value of the `lower_p`-th percentile. Default is Q1, i.e., the first quartile or 25th percentile. (HB Method).            |
 | M     | Median (HB Method).                     |        
-| Q3     | Third quartile (HB Method).            |
+| UpperPercentile | Value of the `upper_p`-th percentile. Default is Q3, i.e., the third quartile or 75th percentile. (HB Method).            |
 | DEVIATION     | Median absolute deviation if `sigma='MAD'` or standard deviation if `sigma='STD'` (SG Method).            |
 | IMP_SIGMAGAP   | Imputation sigma-gap calculated as beta_i multiplied by the deviation (SG method). |
 | EXCL_SIGMAGAP  | Exclusion sigma-gap calculated as beta_e multiplied by the deviation (SG method).  |

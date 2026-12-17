@@ -12,7 +12,7 @@ unit_id_dataset="IDENT"
 unit_id_parameter="IdEnT"
 
 @pytest.mark.m_auto_pass
-def test_standard_outstatus_errorloc_a(capfd, indata, outstatus):
+def test_standard_outstatus_errorloc_a(indata, outstatus):
     """Outstatus file's <unit-id> column should use capitalization from indata (IDENT)
     instead of capitalization in parameters (IdEnT).
     
@@ -20,7 +20,7 @@ def test_standard_outstatus_errorloc_a(capfd, indata, outstatus):
 
     assert unit_id_dataset != unit_id_parameter, "Test case flaw: unit_id_dataset should differ from unit_id_parameter"
 
-    banff_call = banfftest.pytest_errorloc(
+    banff_call = banfftest.errorloc(
         unit_id=unit_id_parameter,
         indata=indata,
         edits="x1>=-5; x1<=15; x2>=30; x1+x2<=50;",
@@ -29,7 +29,6 @@ def test_standard_outstatus_errorloc_a(capfd, indata, outstatus):
         time_per_obs=0.1,
         by="ZONE",
 
-        pytest_capture=capfd,
         expected_outstatus=outstatus,
     )
 

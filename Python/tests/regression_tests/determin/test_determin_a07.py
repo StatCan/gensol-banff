@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_determin_a07_a(capfd, determin_indata_03, determin_instatus_01):
+def test_determin_a07_a(determin_indata_03, determin_instatus_01):
     """Observations with a missing value for the key variable in the input data set should 
     not be processed.  A warning message should be entered in the log file with a counter 
     for the number of observations dropped.
     """
-    banfftest.pytest_determin(
+    banfftest.determin(
         # Procedure Parameters
         indata=determin_indata_03,
         instatus=determin_instatus_01,
@@ -18,7 +18,6 @@ def test_determin_a07_a(capfd, determin_indata_03, determin_instatus_01):
         unit_id="REC",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_error_count=0,
         expected_warning_count=2,

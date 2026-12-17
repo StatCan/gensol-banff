@@ -13,7 +13,7 @@ import banff.testing
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_indata_as_hist_a(capfd):
+def test_outlier_indata_as_hist_a():
     """Use `indata` also as `indata_hist` with 'R' method and `weight`.  
 
     This test case is known to cause a fatal access violation in banff `3.1.1b12`.  
@@ -38,9 +38,9 @@ def test_outlier_indata_as_hist_a(capfd):
         data.loc[i, 'var2'] = np.random.randint(1, data.loc[i,'var1']+1)
         data.loc[i,'weight'] = np.random.randint(1, 21) 
     # Call outlier procedure
-    outliers_ratio = banff.testing.pytest_outlier(
+    outliers_ratio = banff.testing.outlier(
         indata=   data,
-        method= 'R',
+        method= 'HB',
         mei= mei,
         outlier_stats= True,
         unit_id= 'ident',
@@ -48,7 +48,6 @@ def test_outlier_indata_as_hist_a(capfd):
         with_var= 'var1',
         weight= 'weight',
 
-        pytest_capture=capfd,
     )
 
 # invoke pytest if this file is executed directly

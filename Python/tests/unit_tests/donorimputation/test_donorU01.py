@@ -1,4 +1,4 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_incomplete 
@@ -7,8 +7,8 @@ import pytest
 # - should count occurances of this message, as specified in the test case document
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass # complete enough to be valuable at this point
-def test_donorU01(capfd, JA_indata32, JA_instat33):
-    pytest_donorimp(
+def test_donorU01(JA_indata32, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33,
@@ -23,10 +23,8 @@ def test_donorU01(capfd, JA_indata32, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU01_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas=[
+        msg_list_contains=[
             "NOTE: n_limit not specified.",
             "NOTE: mrl not specified.",
             "NOTE: DONORLIMIT = No limit"

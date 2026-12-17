@@ -5,11 +5,11 @@ import banff.testing as banfftest
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_donorimp_t14_a_sas(capfd, donorimp_indata_11, donorimp_instatus_11, donorimp_outdonormap_05):
+def test_donorimp_t14_a_sas(donorimp_indata_11, donorimp_instatus_11, donorimp_outdonormap_05):
     """To verify that variables with IDE status in the input data set are considered original/not imputed.
     """
 
-    banff_call = banfftest.pytest_donorimp(
+    banff_call = banfftest.donorimp(
         # Procedure Parameters
         indata="donorimp_t14_a_indata.sas7bdat",
         instatus="donorimp_t14_a_instatus.sas7bdat",
@@ -28,7 +28,6 @@ def test_donorimp_t14_a_sas(capfd, donorimp_indata_11, donorimp_instatus_11, don
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         expected_outdata="donorimp_t14_a_outdata.sas7bdat",

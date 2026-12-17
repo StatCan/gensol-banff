@@ -3,12 +3,12 @@ import banff.testing as banfftest
 from banff.exceptions import ProcedureValidationError
 
 @pytest.mark.m_auto_pass
-def test_errorloc_d02_a(capfd, errorloc_indata_01):
+def test_errorloc_d02_a(errorloc_indata_01):
     """When the specified names for the OUTSTATUS and OUTREJECT files are the same, 
     Errorloc should not proceed.  Error messages should be printed in the log.
     """
     try:
-        banfftest.pytest_errorloc(
+        banfftest.errorloc(
             # Procedure Parameters
             indata=errorloc_indata_01,
             outstatus="out.parquet",
@@ -17,7 +17,6 @@ def test_errorloc_d02_a(capfd, errorloc_indata_01):
             seed=1,
 
             # Test Parameters
-            pytest_capture=capfd,
         )
     except ProcedureValidationError as e:
         print(e)

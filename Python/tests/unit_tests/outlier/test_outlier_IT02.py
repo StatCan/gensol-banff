@@ -1,9 +1,9 @@
 import pytest
-from banff.testing import pytest_outlier
+from banff.testing import outlier
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_outlier_IT02(capfd, outlier_indata_b05_v2_char, outlier_expected_outstatus_B05_1):
+def test_outlier_IT02(outlier_indata_b05_v2_char, outlier_expected_outstatus_B05_1):
     """When a non-mandatory varlist is specified as an empty string, no fatal runtime error should occur
         In this case, errorloc differs from other procedures
          should run to completion without error
@@ -13,10 +13,10 @@ def test_outlier_IT02(capfd, outlier_indata_b05_v2_char, outlier_expected_outsta
     
     #### act
     #Create Banff call
-    pytest_outlier(
+    outlier(
         # Outlier Parameters
         indata=outlier_indata_b05_v2_char,
-        method="current",
+        method="HB",
         mii=3,
         mei=2,
         accept_negative=True,
@@ -24,7 +24,6 @@ def test_outlier_IT02(capfd, outlier_indata_b05_v2_char, outlier_expected_outsta
         var="",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         expected_warning_count=0,

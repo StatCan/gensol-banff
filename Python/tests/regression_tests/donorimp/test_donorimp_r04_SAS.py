@@ -5,10 +5,10 @@ import banff.testing as banfftest
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_donorimp_r04_a_SAS(capfd, donorimp_indata_08, donorimp_instatus_02, donorimp_outdonormap_04):
+def test_donorimp_r04_a_SAS(donorimp_indata_08, donorimp_instatus_02, donorimp_outdonormap_04):
     """To verify that the output is the same for the same value of seed.
     """
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata="donorimp_r04_a_indata.sas7bdat",
         instatus="donorimp_r04_a_instatus.sas7bdat",
@@ -26,7 +26,6 @@ def test_donorimp_r04_a_SAS(capfd, donorimp_indata_08, donorimp_instatus_02, don
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outdonormap="donorimp_r04_a_donormap.sas7bdat",
     )

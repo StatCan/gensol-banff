@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_o02_a(capfd, donorimp_indata_02, donorimp_instatus_08, donorimp_outdonormap_02):
+def test_donorimp_o02_a(donorimp_indata_02, donorimp_instatus_08, donorimp_outdonormap_02):
     """To verify that no observations (other than those excluded through the 
     exclusion variable) are excluded from the donor pool when eligdon=ANY.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_08,
@@ -25,7 +25,6 @@ def test_donorimp_o02_a(capfd, donorimp_indata_02, donorimp_instatus_08, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: eligdon = ANY",
         msg_list_contains=[

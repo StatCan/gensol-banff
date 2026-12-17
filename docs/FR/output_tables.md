@@ -212,9 +212,9 @@ Informations sommaires sur les valeurs aberrantes détectées, telles que le com
 | NRejected_AuxVarMissing  | Nombre d'observations rejetées en raison d'une variable auxiliaire manquante. |
 | NRejected_AuxVarZero     | Nombre d'observations rejetées en raison d'une variable auxiliaire nulle.   |
 | NRejected_AuxVarNegative | Nombre d'observations rejetées en raison d'une variable auxiliaire négative. |
-| Q1     | Premier quartile (Méthode HB).          |
-| M      | Médiane (Méthode HB).                    |        
-| Q3     | Troisième quartile (Méthode HB).        |
+| LowerPercentile | Valeur du `lower_p`-ième centile. La valeur par défaut est Q1, c'est-à-dire le premier quartile ou le 25e centile. (Méthode HB). |
+| M      | Médiane (Méthode HB).                    |   
+| UpperPercentile | Valeur du `upper_p`-ième centile. La valeur par défaut est Q3, c'est-à-dire le troisième quartile ou le 75e centile. (Méthode HB). |
 | DEVIATION     | Écart médian absolu si `sigma='MAD'` ou écart-type si `sigma='STD'` (Méthode SG).            |
 | IMP_SIGMAGAP  | Écart-sigma d'imputation obtenu en multipliant `beta_i` par `DEVIATION` (Méthode SG). |
 | EXCL_SIGMAGAP | Écart-sigma d'exclusion obtenu en multipliant `beta_e` par `DEVIATION` (Méthode SG).  |

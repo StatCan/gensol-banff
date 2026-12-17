@@ -6,11 +6,11 @@ import banff.testing as banfftest
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
 @pytest.mark.m_modified # expected outdata: BY variables removed, use "REC04" - .docx is wrong
-def test_donorimp_d03_a_SAS(capfd):
+def test_donorimp_d03_a_SAS():
     """To verify that more than one BY variable can be used.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata="donorimp_d03_a_indata.sas7bdat",
         instatus="donorimp_d03_a_instatus.sas7bdat",
@@ -27,7 +27,6 @@ def test_donorimp_d03_a_SAS(capfd):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=4,
         expected_outdata="donorimp_d03_a_outdata.sas7bdat",

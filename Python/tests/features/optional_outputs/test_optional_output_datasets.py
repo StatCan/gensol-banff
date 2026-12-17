@@ -9,9 +9,9 @@ import pytest
 import pyarrow as pa
 
 @pytest.mark.m_auto_pass
-def test_editstat_optional_output_a(capfd, editstat_indata):
+def test_editstat_optional_output_a(editstat_indata):
     """disable some optional datasets"""
-    banff_call = banfftest.pytest_editstat(
+    banff_call = banfftest.editstat(
         indata=editstat_indata,
         edits="""
             x1+1>=x2;
@@ -28,7 +28,6 @@ def test_editstat_optional_output_a(capfd, editstat_indata):
         #outedit_applic=False,
         #outedit_status=False,
 
-        pytest_capture=capfd,
         msg_list_contains_exact="""
 NOTE: indata: 4 column(s), 5 row(s)
 NOTE: outedits_reduced: disabled
@@ -40,9 +39,9 @@ NOTE: outvars_role: enabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_editstat_optional_output_b(capfd, editstat_indata):
+def test_editstat_optional_output_b(editstat_indata):
     """disable all optional datasets"""
-    banff_call = banfftest.pytest_editstat(
+    banff_call = banfftest.editstat(
         indata=editstat_indata,
         edits="""
             x1+1>=x2;
@@ -59,14 +58,13 @@ def test_editstat_optional_output_b(capfd, editstat_indata):
         outedit_applic=False,
         outedit_status=False,
 
-        pytest_capture=capfd,
         msg_list_contains_exact="NOTE: No analysis is done by the procedure. _NULL_ has been specified for each output data sets.",
     )
 
 @pytest.mark.m_auto_pass
-def test_editstat_optional_output_c(capfd, editstat_indata):
+def test_editstat_optional_output_c(editstat_indata):
     """default value for all optional datasets"""
-    banff_call = banfftest.pytest_editstat(
+    banff_call = banfftest.editstat(
         indata=editstat_indata,
         edits="""
             x1+1>=x2;
@@ -77,7 +75,6 @@ def test_editstat_optional_output_c(capfd, editstat_indata):
         by="Group",
         accept_negative=True,
 
-        pytest_capture=capfd,
         msg_list_contains_exact="""
 NOTE: indata: 4 column(s), 5 row(s)
 NOTE: outedits_reduced: enabled
@@ -89,10 +86,10 @@ NOTE: outvars_role: enabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_optional_output_a(capfd, estimato_data_dict):
+def test_estimato_optional_output_a(estimato_data_dict):
     """default value for all optional datasets"""
     d = estimato_data_dict
-    banff_call = banfftest.pytest_estimato(
+    banff_call = banfftest.estimato(
         indata=d['indata'],
         indata_hist=d['indata_hist'],
         instatus=d['instatus'],
@@ -104,7 +101,6 @@ def test_estimato_optional_output_a(capfd, estimato_data_dict):
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=7,
         msg_list_contains_exact="""
 NOTE: outdata: enabled
@@ -117,10 +113,10 @@ NOTE: outest_lr: enabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_optional_output_b(capfd, estimato_data_dict):
+def test_estimato_optional_output_b(estimato_data_dict):
     """disable some optional datasets"""
     d = estimato_data_dict
-    banff_call = banfftest.pytest_estimato(
+    banff_call = banfftest.estimato(
         indata=d['indata'],
         indata_hist=d['indata_hist'],
         instatus=d['instatus'],
@@ -134,7 +130,6 @@ def test_estimato_optional_output_b(capfd, estimato_data_dict):
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=7,
         msg_list_contains_exact="""
 NOTE: outdata: enabled
@@ -147,11 +142,11 @@ NOTE: outest_lr: enabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_optional_output_c(capfd, estimato_data_dict):
+def test_estimato_optional_output_c(estimato_data_dict):
     """try disabling mandatory dataset"""
     d = estimato_data_dict
     try:
-        banff_call = banfftest.pytest_estimato(
+        banff_call = banfftest.estimato(
             indata=d['indata'],
             indata_hist=d['indata_hist'],
             instatus=d['instatus'],
@@ -164,7 +159,6 @@ def test_estimato_optional_output_c(capfd, estimato_data_dict):
             by="prov",
             unit_id="ident",
 
-            pytest_capture=capfd,
         )
     except ValueError:
         assert True, "As expected"
@@ -172,11 +166,11 @@ def test_estimato_optional_output_c(capfd, estimato_data_dict):
         assert False, "Should have received a `ValueError`"
 
 @pytest.mark.m_auto_pass
-def test_outlier_optional_output_a(capfd, outlier_indata):
+def test_outlier_optional_output_a(outlier_indata):
     """default value for optional dataset"""
-    banff_call = banfftest.pytest_outlier(
+    banff_call = banfftest.outlier(
         indata=outlier_indata,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -186,7 +180,6 @@ def test_outlier_optional_output_a(capfd, outlier_indata):
         var="X01 X02",
         by="Prov",
 
-        pytest_capture=capfd,
         msg_list_contains_exact="""
 NOTE: outstatus: enabled
 NOTE: outstatus_detailed: enabled
@@ -194,12 +187,12 @@ NOTE: outsummary: enabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_outlier_optional_output_b(capfd, outlier_indata):
+def test_outlier_optional_output_b(outlier_indata):
     """disable optional dataset"""
-    banff_call = banfftest.pytest_outlier(
+    banff_call = banfftest.outlier(
         indata=outlier_indata,
         outsummary=False,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -209,7 +202,6 @@ def test_outlier_optional_output_b(capfd, outlier_indata):
         var="X01 X02",
         by="Prov",
 
-        pytest_capture=capfd,
         msg_list_contains_exact="""
 NOTE: outstatus: enabled
 NOTE: outstatus_detailed: enabled
@@ -217,13 +209,13 @@ NOTE: outsummary: disabled""",
     )
 
 @pytest.mark.m_auto_pass
-def test_outlier_optional_output_c(capfd, outlier_indata):
+def test_outlier_optional_output_c(outlier_indata):
     """attempt to disable mandatory dataset"""
     try:
-        banff_call = banfftest.pytest_outlier(
+        banff_call = banfftest.outlier(
             indata=outlier_indata,
             outstatus=False,
-            method="current",
+            method="HB",
             mii=4,
             mei=2.5,
             mdm=0.05,
@@ -233,7 +225,6 @@ def test_outlier_optional_output_c(capfd, outlier_indata):
             var="X01 X02",
             by="Prov",
 
-            pytest_capture=capfd,
         )
     except ValueError:
         assert True, "As expected"
@@ -241,12 +232,12 @@ def test_outlier_optional_output_c(capfd, outlier_indata):
         assert False, "Should have received a `ValueError`"
 
 @pytest.mark.m_auto_pass
-def test_outlier_optional_output_b(capfd, outlier_indata):
+def test_outlier_optional_output_b(outlier_indata):
     """disable optional dataset"""
-    banff_call = banfftest.pytest_outlier(
+    banff_call = banfftest.outlier(
         indata=outlier_indata,
         outstatus_detailed=False,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -256,7 +247,6 @@ def test_outlier_optional_output_b(capfd, outlier_indata):
         var="X01 X02",
         by="Prov",
 
-        pytest_capture=capfd,
         msg_list_contains_exact="""
 NOTE: outstatus: enabled
 NOTE: outstatus_detailed: disabled

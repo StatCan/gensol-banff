@@ -12,7 +12,7 @@ unit_id_dataset="IDENT"
 unit_id_parameter="IdEnT"
 
 @pytest.mark.m_auto_pass
-def test_standard_outstatus_outlier_a(capfd, indata, outstatus):
+def test_standard_outstatus_outlier_a(indata, outstatus):
     """Outstatus file's <unit-id> column should use capitalization from indata (IDENT)
     instead of capitalization in parameters (IdEnT).
     
@@ -20,10 +20,10 @@ def test_standard_outstatus_outlier_a(capfd, indata, outstatus):
 
     assert unit_id_dataset != unit_id_parameter, "Test case flaw: unit_id_dataset should differ from unit_id_parameter"
 
-    banff_call = banfftest.pytest_outlier(
+    banff_call = banfftest.outlier(
         unit_id=unit_id_parameter,
         indata=indata,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -32,7 +32,6 @@ def test_standard_outstatus_outlier_a(capfd, indata, outstatus):
         var="X01 X02",
         by="Prov",
 
-        pytest_capture=capfd,
         expected_outstatus=outstatus,
     )
 

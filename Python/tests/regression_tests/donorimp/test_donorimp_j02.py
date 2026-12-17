@@ -6,9 +6,9 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_j02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_j02_a(donorimp_indata_02, donorimp_instatus_02):
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -25,7 +25,6 @@ def test_donorimp_j02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=2,
         msg_list_contains_exact="ERROR: Invalid edits..",
@@ -39,9 +38,9 @@ def test_donorimp_j02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_j02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_j02_b(donorimp_indata_02, donorimp_instatus_02):
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -58,7 +57,6 @@ def test_donorimp_j02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=2,
         msg_list_contains_exact="ERROR: Invalid edits..",
@@ -72,9 +70,9 @@ def test_donorimp_j02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_j02_c(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_j02_c(donorimp_indata_02, donorimp_instatus_02):
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -91,7 +89,6 @@ def test_donorimp_j02_c(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=2,
         msg_list_contains_exact="ERROR: Invalid edits..",

@@ -4,11 +4,11 @@ import banff.testing as banfftest
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
 @pytest.mark.m_modified # expected outdata: BY variables removed, use "REC04" - .docx is wrong
-def test_donorimp_d03_a(capfd, donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02):
+def test_donorimp_d03_a(donorimp_indata_04, donorimp_instatus_02, donorimp_outdata_02):
     """To verify that more than one BY variable can be used.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_04,
         instatus=donorimp_instatus_02,
@@ -25,7 +25,6 @@ def test_donorimp_d03_a(capfd, donorimp_indata_04, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=2,
         expected_outdata=donorimp_outdata_02

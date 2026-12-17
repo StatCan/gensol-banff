@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_e01_a(capfd, donorimp_indata_05, donorimp_instatus_02, donorimp_outdata_03, donorimp_outdonormap_01):
+def test_donorimp_e01_a(donorimp_indata_05, donorimp_instatus_02, donorimp_outdata_03, donorimp_outdonormap_01):
     """The input data set need not be sorted in ascending order by the key variable.  
     To verify that unsorted (by key variable) data sets are accepted.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_05,
         instatus=donorimp_instatus_02,
@@ -25,7 +25,6 @@ def test_donorimp_e01_a(capfd, donorimp_indata_05, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outdata=donorimp_outdata_03,
         expected_outdonormap=donorimp_outdonormap_01

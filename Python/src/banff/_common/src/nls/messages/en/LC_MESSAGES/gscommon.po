@@ -1,14 +1,14 @@
 # English translations for PACKAGE package.
-# Copyright (C) 2025 THE PACKAGE'S COPYRIGHT HOLDER
+# Copyright (C) 2026 THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# Automatically generated, 2025.
+# Automatically generated, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-01-10 14:41+0000\n"
-"PO-Revision-Date: 2025-01-10 14:41+0000\n"
+"POT-Creation-Date: 2026-12-16 23:44+0000\n"
+"PO-Revision-Date: 2026-12-16 23:44+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en\n"
@@ -17,207 +17,269 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../../src/io_util/type_converters.py:92
-msgid "Specification '{}' not supported, must use one of '{}'"
-msgstr "Specification '{}' not supported, must use one of '{}'"
+#: ../../src/proc/stc_proc.py:89
+msgid "Procedure-level logging initialized using specified logger: '{}'"
+msgstr "Procedure-level logging initialized using specified logger: '{}'"
 
-#: ../../src/io_util/type_converters.py:105
-#: ../../src/io_util/type_converters.py:116
-#: ../../src/io_util/type_converters.py:126
-#: ../../src/io_util/type_converters.py:227
-#: ../../src/io_util/type_converters.py:242
-#: ../../src/io_util/type_converters.py:287
-msgid "Unexpected error occurred while loading {} file: '{}'"
-msgstr "Unexpected error occurred while loading {} file: '{}'"
+#: ../../src/proc/stc_proc.py:97
+msgid "Procedure-level logging initialized with default parent: '{}'"
+msgstr "Procedure-level logging initialized with default parent: '{}'"
 
-#. CONTEXT: ...converting <object format> to <another object format>
-#: ../../src/io_util/type_converters.py:144
-#: ../../src/io_util/type_converters.py:156
-#: ../../src/io_util/type_converters.py:203
-#: ../../src/io_util/type_converters.py:303
-#: ../../src/io_util/type_converters.py:319
-msgid "Unexpected error occurred while converting `{}` to `{}`"
-msgstr "Unexpected error occurred while converting `{}` to `{}`"
+#: ../../src/proc/stc_proc.py:150 ../../src/proc/stc_proc.py:724
+#: ../../src/proc/stc_proc.py:849
+msgid "Internal error: subclass must implement `{}` method"
+msgstr "Internal error: subclass must implement `{}` method"
 
-#: ../../src/io_util/type_converters.py:171
-#: ../../src/io_util/type_converters.py:191
-msgid "pandas reports failure to write to file"
-msgstr "pandas reports failure to write to file"
+#: ../../src/proc/stc_proc.py:164 ../../src/proc/stc_proc.py:177
+msgid "'{}' dataset cannot be modified"
+msgstr "'{}' dataset cannot be modified"
 
-#: ../../src/io_util/type_converters.py:174
-#: ../../src/io_util/type_converters.py:182
-#: ../../src/io_util/type_converters.py:194
-#: ../../src/io_util/type_converters.py:336
-#: ../../src/io_util/type_converters.py:348
-#: ../../src/io_util/type_converters.py:356
-msgid "Unexpected error occurred while writing `{}` to {} file: '{}'"
-msgstr "Unexpected error occurred while writing `{}` to {} file: '{}'"
+#: ../../src/proc/stc_proc.py:218
+msgid "`capture` option: enabled so `logger` captures C output"
+msgstr "`capture` option: enabled so `logger` captures C output"
 
-#: ../../src/io_util/processing.py:51 ../../src/io_util/processing.py:110
-#: ../../src/io_util/processing.py:257
-msgid "Invalid type: `{}` only supports types: {}"
-msgstr "Invalid type: `{}` only supports types: {}"
+#: ../../src/proc/stc_proc.py:223
+msgid "`capture` option: configuring to suppress all procedure output"
+msgstr "`capture` option: configuring to suppress all procedure output"
 
-#: ../../src/io_util/processing.py:54
-msgid "Invalid type: `{}` requires identically typed datasets"
-msgstr "Invalid type: `{}` requires identically typed datasets"
+#: ../../src/proc/stc_proc.py:228
+msgid "`capture` option: configuring to capture and reprint all procedure output"
+msgstr "`capture` option: configuring to capture and reprint all procedure output"
 
-#: ../../src/io_util/normalization.py:82
-msgid "Unable to normalize variable list: `{}`"
-msgstr "Unable to normalize variable list: `{}`"
+#: ../../src/proc/stc_proc.py:233
+msgid "`capture` option: default configuration (disabled)"
+msgstr "`capture` option: default configuration (disabled)"
 
-#: ../../src/io_util/io_util.py:110
-msgid "Bytes used: {}"
-msgstr "Bytes used: {}"
+#: ../../src/proc/stc_proc.py:237
+msgid "Invalid value for `{}` parameter"
+msgstr "Invalid value for `{}` parameter"
 
-#: ../../src/io_util/io_util.py:122
-msgid "Dataset '{}' has {} rows and {} columns"
-msgstr "Dataset '{}' has {} rows and {} columns"
+#: ../../src/proc/stc_proc.py:341
+msgid "Procedure '{}' C code not loaded"
+msgstr "Procedure '{}' C code not loaded"
 
-#: ../../src/io_util/io_util.py:123
-msgid ""
-"Dataset '{}' has the following metadata\n"
-"{}"
-msgstr ""
-"Dataset '{}' has the following metadata\n"
-"{}"
+#: ../../src/proc/stc_proc.py:345
+msgid "Options: {}"
+msgstr "Options: {}"
 
-#: ../../src/io_util/io_util.py:287
-msgid "Specifying `False` not allowed for mandatory dataset '{}'"
-msgstr "Specifying `False` not allowed for mandatory dataset '{}'"
+#: ../../src/proc/stc_proc.py:347
+msgid "Loading input datasets"
+msgstr "Loading input datasets"
 
-#: ../../src/io_util/io_util.py:344
-msgid "Loading dataset from file: '{}'"
-msgstr "Loading dataset from file: '{}'"
+#: ../../src/proc/stc_proc.py:348
+msgid "TOTAL load input"
+msgstr "TOTAL load input"
 
-#: ../../src/io_util/io_util.py:348
-msgid "File does not exist: '{}'"
-msgstr "File does not exist: '{}'"
+#: ../../src/proc/stc_proc.py:351
+msgid "Preprocessing input datasets"
+msgstr "Preprocessing input datasets"
 
-#: ../../src/io_util/io_util.py:351
-msgid "File exists: '{}'"
-msgstr "File exists: '{}'"
+#: ../../src/proc/stc_proc.py:352
+msgid "TOTAL preprocess"
+msgstr "TOTAL preprocess"
 
-#. CONTEXT: Loading <file format> file into <object format>
-#: ../../src/io_util/io_util.py:357 ../../src/io_util/io_util.py:360
-#: ../../src/io_util/io_util.py:364 ../../src/io_util/io_util.py:369
-msgid "Loading {} file into `{}`"
-msgstr "Loading {} file into `{}`"
+#: ../../src/proc/stc_proc.py:359
+msgid "Packing inputs for C-code"
+msgstr "Packing inputs for C-code"
 
-#: ../../src/io_util/io_util.py:365
-msgid "csv files are not recommended for input due to low numeric precision and inconsistent data types"
-msgstr "csv files are not recommended for input due to low numeric precision and inconsistent data types"
+#: ../../src/proc/stc_proc.py:360
+msgid "TOTAL pack"
+msgstr "TOTAL pack"
 
-#: ../../src/io_util/io_util.py:372
-msgid "Input file type not supported: '{}'"
-msgstr "Input file type not supported: '{}'"
+#: ../../src/proc/stc_proc.py:363
+msgid "Executing C-code"
+msgstr "Executing C-code"
 
-#: ../../src/io_util/io_util.py:381 ../../src/io_util/io_util.py:385
-msgid "Converting `{}` to `{}`"
-msgstr "Converting `{}` to `{}`"
+#: ../../src/proc/stc_proc.py:364
+msgid "Run Procedure"
+msgstr "Run Procedure"
 
-#: ../../src/io_util/io_util.py:389
-msgid "Received `None`, returning `None`"
-msgstr "Received `None`, returning `None`"
+#: ../../src/proc/stc_proc.py:371
+msgid "Extracting output datasets"
+msgstr "Extracting output datasets"
 
-#: ../../src/io_util/io_util.py:392 ../../src/io_util/io_util.py:403
-#: ../../src/io_util/io_util.py:458
-msgid "Intermediate dataset's type not supported: `{}`"
-msgstr "Intermediate dataset's type not supported: `{}`"
+#: ../../src/proc/stc_proc.py:372
+msgid "TOTAL unpack"
+msgstr "TOTAL unpack"
 
-#: ../../src/io_util/io_util.py:420
-msgid "Writing dataset to file: '{}'"
-msgstr "Writing dataset to file: '{}'"
+#: ../../src/proc/stc_proc.py:379
+msgid "Writing output datasets"
+msgstr "Writing output datasets"
 
-#. CONTEXT: Saving dataset to <file format> file: '<file path>'
-#: ../../src/io_util/io_util.py:428 ../../src/io_util/io_util.py:434
-#: ../../src/io_util/io_util.py:440
-msgid "Saving dataset to {} file: '{}'"
-msgstr "Saving dataset to {} file: '{}'"
+#: ../../src/proc/stc_proc.py:380
+msgid "TOTAL output"
+msgstr "TOTAL output"
 
-#: ../../src/io_util/io_util.py:446
-msgid "Output file type not supported: '{}'"
-msgstr "Output file type not supported: '{}'"
+#: ../../src/proc/stc_proc.py:383
+msgid "Execution complete"
+msgstr "Execution complete"
 
-#: ../../src/io_util/io_util.py:479
-msgid "Input dataset type is `{}`, returning as-is"
-msgstr "Input dataset type is `{}`, returning as-is"
+#: ../../src/proc/stc_proc.py:391
+msgid "load input '{}'"
+msgstr "load input '{}'"
 
-#: ../../src/io_util/io_util.py:486
-msgid "Input dataset is `str`, inspecting further"
-msgstr "Input dataset is `str`, inspecting further"
+#: ../../src/proc/stc_proc.py:393
+msgid "Loading dataset: '{}'"
+msgstr "Loading dataset: '{}'"
 
-#: ../../src/io_util/io_util.py:488
-msgid "Input dataset invalid: empty string"
-msgstr "Input dataset invalid: empty string"
+#: ../../src/proc/stc_proc.py:396
+msgid "Error occurred while loading '{}' input dataset, type: `{}`"
+msgstr "Error occurred while loading '{}' input dataset, type: `{}`"
 
-#: ../../src/io_util/io_util.py:496
-msgid "Input dataset is file path: '{}'"
-msgstr "Input dataset is file path: '{}'"
+#. CONTEXT: Preprocessing: `<preprocessing option name>`
+#: ../../src/proc/stc_proc.py:407 ../../src/proc/stc_proc.py:452
+msgid "Preprocessing: `{}`"
+msgstr "Preprocessing: `{}`"
 
-#: ../../src/io_util/io_util.py:502
-msgid "Input dataset file path does not exist: '{}'"
-msgstr "Input dataset file path does not exist: '{}'"
+#: ../../src/proc/stc_proc.py:419
+msgid "add BY variables to '{}' (includes adding and sorting)"
+msgstr "add BY variables to '{}' (includes adding and sorting)"
 
-#: ../../src/io_util/io_util.py:508
-msgid "Input Dataset is non-empty string with length: {}"
-msgstr "Input Dataset is non-empty string with length: {}"
+#: ../../src/proc/stc_proc.py:422
+msgid "Adding BY variables to '{}' dataset"
+msgstr "Adding BY variables to '{}' dataset"
 
-#: ../../src/io_util/io_util.py:513
-msgid "Input dataset specification unrecognized, assuming non-existent file path: '{}'"
-msgstr "Input dataset specification unrecognized, assuming non-existent file path: '{}'"
+#: ../../src/proc/stc_proc.py:430
+msgid "sort prefilled '{}' (includes only sorting)"
+msgstr "sort prefilled '{}' (includes only sorting)"
 
-#: ../../src/io_util/io_util.py:517
-msgid "Input dataset type not supported: `{}`"
-msgstr "Input dataset type not supported: `{}`"
+#: ../../src/proc/stc_proc.py:432
+msgid "Sorting prefilled '{}' dataset in ascending order of '{}' "
+msgstr "Sorting prefilled '{}' dataset in ascending order of '{}' "
 
-#: ../../src/io_util/io_util.py:560
-msgid "No destination specified, returning default format: '{}'"
-msgstr "No destination specified, returning default format: '{}'"
+#: ../../src/proc/stc_proc.py:448
+msgid "Unable to add BY variables to '{}' dataset, proceeding with original dataset"
+msgstr "Unable to add BY variables to '{}' dataset, proceeding with original dataset"
 
-#: ../../src/io_util/io_util.py:570 ../../src/io_util/io_util.py:574
-msgid "Output to object: `{}`"
-msgstr "Output to object: `{}`"
+#: ../../src/proc/stc_proc.py:460
+msgid "sort '{}'"
+msgstr "sort '{}'"
 
-#: ../../src/io_util/io_util.py:577
-msgid "Requested output object type not supported: '{}'"
-msgstr "Requested output object type not supported: '{}'"
+#: ../../src/proc/stc_proc.py:465
+msgid "Sorting '{}' dataset in ascending order of '{}' "
+msgstr "Sorting '{}' dataset in ascending order of '{}' "
 
-#: ../../src/io_util/io_util.py:581
-msgid "Validating: is destination a file path"
-msgstr "Validating: is destination a file path"
+#. CONTEXT: ...again with '<names of variables used for sorting>', KeyError occurred (<system generated error message>)
+#: ../../src/proc/stc_proc.py:480
+msgid "Trying sort again with '{}', KeyError occurred ({})"
+msgstr "Trying sort again with '{}', KeyError occurred ({})"
 
-#: ../../src/io_util/io_util.py:588
-msgid "Directory of output file does not exist: '{}'"
-msgstr "Directory of output file does not exist: '{}'"
+#: ../../src/proc/stc_proc.py:492
+msgid "Unable to sort '{}' dataset, proceeding with original dataset"
+msgstr "Unable to sort '{}' dataset, proceeding with original dataset"
 
-#: ../../src/io_util/io_util.py:593
-msgid "No directory specified for output file, using current directory: '{}'"
-msgstr "No directory specified for output file, using current directory: '{}'"
+#: ../../src/proc/stc_proc.py:507
+msgid "pack parameters"
+msgstr "pack parameters"
 
-#: ../../src/io_util/io_util.py:598
-msgid "Requested output options unrecognized, type: `{}`"
-msgstr "Requested output options unrecognized, type: `{}`"
+#: ../../src/proc/stc_proc.py:511
+msgid "Error occurred while packing parameters"
+msgstr "Error occurred while packing parameters"
 
-#: ../../src/_log/gensys_logger.py:73
-msgid "Time zone for log entries: {} (UTC{:+})"
-msgstr "Time zone for log entries: {} (UTC{:+})"
+#: ../../src/proc/stc_proc.py:517
+msgid "pack '{}'"
+msgstr "pack '{}'"
 
-#: ../../src/_log/capture.py:82
-msgid "<nothing was captured>"
-msgstr "<nothing was captured>"
+#: ../../src/proc/stc_proc.py:519
+msgid "Packing '{}' dataset"
+msgstr "Packing '{}' dataset"
 
-#: ../../src/nls/__init__.py:15
-msgid "TEST MESSAGE for Native Language Support: Forest, naive, French, Creme Brulee"
-msgstr "TEST MESSAGE for Native Language Support: Forest, naive, French, Creme Brulee"
+#: ../../src/proc/stc_proc.py:523
+msgid "Error occurred while packing '{}' dataset, type: `{}`"
+msgstr "Error occurred while packing '{}' dataset, type: `{}`"
 
-#: ../../src/nls/nls.py:154
-msgid "Invalid `lang`, expecting `SupportedLanguage` member"
-msgstr "Invalid `lang`, expecting `SupportedLanguage` member"
+#: ../../src/proc/stc_proc.py:528
+msgid "free intermediate input '{}'"
+msgstr "free intermediate input '{}'"
 
-#: ../../src/nls/nls.py:161
-msgid "Language not supported, using default language: {}"
-msgstr "Language not supported, using default language: {}"
+#: ../../src/proc/stc_proc.py:560
+msgid "~~~~~ C CODE BEGIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+msgstr "~~~~~ C CODE BEGIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+
+#: ../../src/proc/stc_proc.py:568
+msgid "C execution"
+msgstr "C execution"
+
+#: ../../src/proc/stc_proc.py:580 ../../src/proc/stc_proc.py:585
+msgid "~~~~~ C CODE END ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+msgstr "~~~~~ C CODE END ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+
+#: ../../src/proc/stc_proc.py:581
+msgid "Procedure '{}' encountered an error, execution did not complete"
+msgstr "Procedure '{}' encountered an error, execution did not complete"
+
+#: ../../src/proc/stc_proc.py:588
+msgid "Procedure '{}' encountered an error and terminated early: {} (return code {})"
+msgstr "Procedure '{}' encountered an error and terminated early: {} (return code {})"
+
+#: ../../src/proc/stc_proc.py:603
+msgid "free input dataset {}"
+msgstr "free input dataset {}"
+
+#: ../../src/proc/stc_proc.py:625
+msgid "unpack '{}'"
+msgstr "unpack '{}'"
+
+#: ../../src/proc/stc_proc.py:627
+msgid "Unpacking '{}' dataset"
+msgstr "Unpacking '{}' dataset"
+
+#: ../../src/proc/stc_proc.py:630
+msgid "Error occurred while unpacking '{}' dataset"
+msgstr "Error occurred while unpacking '{}' dataset"
+
+#: ../../src/proc/stc_proc.py:635
+msgid "free C output {}"
+msgstr "free C output {}"
+
+#: ../../src/proc/stc_proc.py:638 ../../src/proc/stc_proc.py:667
+msgid "Optional dataset '{}' not requested"
+msgstr "Optional dataset '{}' not requested"
+
+#: ../../src/proc/stc_proc.py:653
+msgid "output '{}'"
+msgstr "output '{}'"
+
+#: ../../src/proc/stc_proc.py:655
+msgid "Processing '{}' dataset output"
+msgstr "Processing '{}' dataset output"
+
+#: ../../src/proc/stc_proc.py:659
+msgid "Error occurred while writing '{}' output dataset"
+msgstr "Error occurred while writing '{}' output dataset"
+
+#: ../../src/proc/stc_proc.py:664
+msgid "free intermediate output '{}'"
+msgstr "free intermediate output '{}'"
+
+#: ../../src/proc/stc_proc.py:684 ../../src/proc/stc_proc.py:698
+msgid "default '{}' does not exist"
+msgstr "default '{}' does not exist"
+
+#: ../../src/proc/stc_proc.py:746
+msgid "Unable to load '{}' procedure ({})"
+msgstr "Unable to load '{}' procedure ({})"
+
+#: ../../src/proc/stc_proc.py:751
+msgid "Binary for all procedures is missing, none will be loaded ({})"
+msgstr "Binary for all procedures is missing, none will be loaded ({})"
+
+#: ../../src/proc/stc_proc.py:838
+msgid "<no description>"
+msgstr "<no description>"
+
+#. CONTEXT: "<procedure name> procedure received an unexpected keyword argument '<key>'"  # noqa: ERA001
+#: ../../src/proc/stc_proc.py:870
+msgid "'{}' procedure received an unexpected keyword argument '{}'"
+msgstr "'{}' procedure received an unexpected keyword argument '{}'"
+
+#: ../../src/proc/stc_proc.py:887
+msgid "The following path used for multiple output datasets: '{}'"
+msgstr "The following path used for multiple output datasets: '{}'"
+
+#: ../../src/proc/validation.py:18
+msgid "option '{}' must be type `{}`, but it is `{}`"
+msgstr "option '{}' must be type `{}`, but it is `{}`"
 
 #: ../../src/proc/loader.py:33
 msgid "library loader unable to determine language, defaulting to English"
@@ -240,270 +302,25 @@ msgstr "OSError exception occurred while loading shared library '{}'"
 msgid "Successfully loaded '{}' module from '{}'"
 msgstr "Successfully loaded '{}' module from '{}'"
 
-#: ../../src/proc/validation.py:15
-msgid "option '{}' must be type `{}`, but it is `{}`"
-msgstr "option '{}' must be type `{}`, but it is `{}`"
-
-#: ../../src/proc/stc_proc.py:87
-msgid "Procedure-level logging initialized using specified logger: '{}'"
-msgstr "Procedure-level logging initialized using specified logger: '{}'"
-
-#: ../../src/proc/stc_proc.py:95
-msgid "Procedure-level logging initialized with default parent: '{}'"
-msgstr "Procedure-level logging initialized with default parent: '{}'"
-
-#: ../../src/proc/stc_proc.py:139 ../../src/proc/stc_proc.py:698
-#: ../../src/proc/stc_proc.py:823
-msgid "Internal error: subclass must implement `{}` method"
-msgstr "Internal error: subclass must implement `{}` method"
-
-#: ../../src/proc/stc_proc.py:153 ../../src/proc/stc_proc.py:166
-msgid "'{}' dataset cannot be modified"
-msgstr "'{}' dataset cannot be modified"
-
-#: ../../src/proc/stc_proc.py:207
-msgid "`capture` option: enabled so `logger` captures C output"
-msgstr "`capture` option: enabled so `logger` captures C output"
-
-#: ../../src/proc/stc_proc.py:212
-msgid "`capture` option: configuring to suppress all procedure output"
-msgstr "`capture` option: configuring to suppress all procedure output"
-
-#: ../../src/proc/stc_proc.py:217
-msgid "`capture` option: configuring to capture and reprint all procedure output"
-msgstr "`capture` option: configuring to capture and reprint all procedure output"
-
-#: ../../src/proc/stc_proc.py:222
-msgid "`capture` option: default configuration (disabled)"
-msgstr "`capture` option: default configuration (disabled)"
-
-#: ../../src/proc/stc_proc.py:226
-msgid "Invalid value for `{}` parameter"
-msgstr "Invalid value for `{}` parameter"
-
-#: ../../src/proc/stc_proc.py:330
-msgid "Procedure '{}' C code not loaded"
-msgstr "Procedure '{}' C code not loaded"
-
-#: ../../src/proc/stc_proc.py:334
-msgid "Loading input datasets"
-msgstr "Loading input datasets"
-
-#: ../../src/proc/stc_proc.py:335
-msgid "TOTAL load input"
-msgstr "TOTAL load input"
-
-#: ../../src/proc/stc_proc.py:338
-msgid "Preprocessing input datasets"
-msgstr "Preprocessing input datasets"
-
-#: ../../src/proc/stc_proc.py:339
-msgid "TOTAL preprocess"
-msgstr "TOTAL preprocess"
-
-#: ../../src/proc/stc_proc.py:346
-msgid "Packing inputs for C-code"
-msgstr "Packing inputs for C-code"
-
-#: ../../src/proc/stc_proc.py:347
-msgid "TOTAL pack"
-msgstr "TOTAL pack"
-
-#: ../../src/proc/stc_proc.py:350
-msgid "Executing C-code"
-msgstr "Executing C-code"
-
-#: ../../src/proc/stc_proc.py:351
-msgid "Run Procedure"
-msgstr "Run Procedure"
-
-#: ../../src/proc/stc_proc.py:358
-msgid "Extracting output datasets"
-msgstr "Extracting output datasets"
-
-#: ../../src/proc/stc_proc.py:359
-msgid "TOTAL unpack"
-msgstr "TOTAL unpack"
-
-#: ../../src/proc/stc_proc.py:366
-msgid "Writing output datasets"
-msgstr "Writing output datasets"
-
-#: ../../src/proc/stc_proc.py:367
-msgid "TOTAL output"
-msgstr "TOTAL output"
-
-#: ../../src/proc/stc_proc.py:370
-msgid "Execution complete"
-msgstr "Execution complete"
-
-#: ../../src/proc/stc_proc.py:378
-msgid "load input '{}'"
-msgstr "load input '{}'"
-
-#: ../../src/proc/stc_proc.py:380
-msgid "Loading dataset: '{}'"
-msgstr "Loading dataset: '{}'"
-
-#: ../../src/proc/stc_proc.py:383
-msgid "Error occurred while loading '{}' input dataset, type: `{}`"
-msgstr "Error occurred while loading '{}' input dataset, type: `{}`"
-
-#. CONTEXT: Preprocessing: `<preprocessing option name>`
-#: ../../src/proc/stc_proc.py:394 ../../src/proc/stc_proc.py:439
-msgid "Preprocessing: `{}`"
-msgstr "Preprocessing: `{}`"
-
-#: ../../src/proc/stc_proc.py:406
-msgid "add BY variables to '{}' (includes adding and sorting)"
-msgstr "add BY variables to '{}' (includes adding and sorting)"
-
-#: ../../src/proc/stc_proc.py:409
-msgid "Adding BY variables to '{}' dataset"
-msgstr "Adding BY variables to '{}' dataset"
-
-#: ../../src/proc/stc_proc.py:417
-msgid "sort prefilled '{}' (includes only sorting)"
-msgstr "sort prefilled '{}' (includes only sorting)"
-
-#: ../../src/proc/stc_proc.py:419
-msgid "Sorting prefilled '{}' dataset in ascending order of '{}' "
-msgstr "Sorting prefilled '{}' dataset in ascending order of '{}' "
-
-#: ../../src/proc/stc_proc.py:435
-msgid "Unable to add BY variables to '{}' dataset, proceeding with original dataset"
-msgstr "Unable to add BY variables to '{}' dataset, proceeding with original dataset"
-
-#: ../../src/proc/stc_proc.py:447
-msgid "sort '{}'"
-msgstr "sort '{}'"
-
-#: ../../src/proc/stc_proc.py:452
-msgid "Sorting '{}' dataset in ascending order of '{}' "
-msgstr "Sorting '{}' dataset in ascending order of '{}' "
-
-#. CONTEXT: ...again with '<names of variables used for sorting>', KeyError occurred (<system generated error message>)
-#: ../../src/proc/stc_proc.py:467
-msgid "Trying sort again with '{}', KeyError occurred ({})"
-msgstr "Trying sort again with '{}', KeyError occurred ({})"
-
-#: ../../src/proc/stc_proc.py:479
-msgid "Unable to sort '{}' dataset, proceeding with original dataset"
-msgstr "Unable to sort '{}' dataset, proceeding with original dataset"
-
-#: ../../src/proc/stc_proc.py:494
-msgid "pack parameters"
-msgstr "pack parameters"
-
-#: ../../src/proc/stc_proc.py:498
-msgid "Error occurred while packing parameters"
-msgstr "Error occurred while packing parameters"
-
-#: ../../src/proc/stc_proc.py:504
-msgid "pack '{}'"
-msgstr "pack '{}'"
-
-#: ../../src/proc/stc_proc.py:506
-msgid "Packing '{}' dataset"
-msgstr "Packing '{}' dataset"
-
-#: ../../src/proc/stc_proc.py:510
-msgid "Error occurred while packing '{}' dataset, type: `{}`"
-msgstr "Error occurred while packing '{}' dataset, type: `{}`"
-
-#: ../../src/proc/stc_proc.py:515
-msgid "free intermediate input '{}'"
-msgstr "free intermediate input '{}'"
-
-#: ../../src/proc/stc_proc.py:547
-msgid "~~~~~ C CODE BEGIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
-msgstr "~~~~~ C CODE BEGIN ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
-
-#: ../../src/proc/stc_proc.py:555
-msgid "C execution"
-msgstr "C execution"
-
-#: ../../src/proc/stc_proc.py:567 ../../src/proc/stc_proc.py:572
-msgid "~~~~~ C CODE END ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
-msgstr "~~~~~ C CODE END ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
-
-#: ../../src/proc/stc_proc.py:568
-msgid "Procedure '{}' encountered an error, execution did not complete"
-msgstr "Procedure '{}' encountered an error, execution did not complete"
-
-#: ../../src/proc/stc_proc.py:575
-msgid "Procedure '{}' encountered an error and terminated early: {} (return code {})"
-msgstr "Procedure '{}' encountered an error and terminated early: {} (return code {})"
-
-#: ../../src/proc/stc_proc.py:590
-msgid "free input dataset {}"
-msgstr "free input dataset {}"
-
-#: ../../src/proc/stc_proc.py:612
-msgid "unpack '{}'"
-msgstr "unpack '{}'"
-
-#: ../../src/proc/stc_proc.py:614
-msgid "Unpacking '{}' dataset"
-msgstr "Unpacking '{}' dataset"
-
-#: ../../src/proc/stc_proc.py:617
-msgid "Error occurred while unpacking '{}' dataset"
-msgstr "Error occurred while unpacking '{}' dataset"
-
-#: ../../src/proc/stc_proc.py:622
-msgid "free C output {}"
-msgstr "free C output {}"
-
-#: ../../src/proc/stc_proc.py:625 ../../src/proc/stc_proc.py:653
-msgid "Optional dataset '{}' not requested"
-msgstr "Optional dataset '{}' not requested"
-
-#: ../../src/proc/stc_proc.py:640
-msgid "output '{}'"
-msgstr "output '{}'"
-
-#: ../../src/proc/stc_proc.py:642
-msgid "Processing '{}' dataset output"
-msgstr "Processing '{}' dataset output"
-
-#: ../../src/proc/stc_proc.py:645
-msgid "Error occurred while writing '{}' output dataset"
-msgstr "Error occurred while writing '{}' output dataset"
-
-#: ../../src/proc/stc_proc.py:650
-msgid "free intermediate output '{}'"
-msgstr "free intermediate output '{}'"
-
-#: ../../src/proc/stc_proc.py:670 ../../src/proc/stc_proc.py:684
-msgid "default '{}' does not exist"
-msgstr "default '{}' does not exist"
-
-#: ../../src/proc/stc_proc.py:720
-msgid "Unable to load '{}' procedure ({})"
-msgstr "Unable to load '{}' procedure ({})"
-
-#: ../../src/proc/stc_proc.py:725
-msgid "Binary for all procedures is missing, none will be loaded ({})"
-msgstr "Binary for all procedures is missing, none will be loaded ({})"
-
-#: ../../src/proc/stc_proc.py:812
-msgid "<no description>"
-msgstr "<no description>"
-
-#. CONTEXT: "<procedure name> procedure received an unexpected keyword argument '<key>'"  # noqa: ERA001
-#: ../../src/proc/stc_proc.py:844
-msgid "'{}' procedure received an unexpected keyword argument '{}'"
-msgstr "'{}' procedure received an unexpected keyword argument '{}'"
-
-#: ../../src/proc/stc_proc.py:861
-msgid "The following path used for multiple output datasets: '{}'"
-msgstr "The following path used for multiple output datasets: '{}'"
-
-#. CONTEXT: [TIME] <name of time measurement>
-#: ../../src/diagnostics/time_measurement.py:64
-msgid "[TIME] {} {:.3f} seconds (WALL), {:.3f} seconds (CPU)"
-msgstr "[TIME] {} {:.3f} seconds (WALL), {:.3f} seconds (CPU)"
+#: ../../src/nls/__init__.py:15
+msgid "TEST MESSAGE for Native Language Support: Forest, naive, French, Creme Brulee"
+msgstr "TEST MESSAGE for Native Language Support: Forest, naive, French, Creme Brulee"
+
+#: ../../src/nls/nls.py:166
+msgid "Invalid `lang`, expecting `SupportedLanguage` member"
+msgstr "Invalid `lang`, expecting `SupportedLanguage` member"
+
+#: ../../src/nls/nls.py:173
+msgid "Language not supported, using default language: {}"
+msgstr "Language not supported, using default language: {}"
+
+#: ../../src/_log/gensys_logger.py:81
+msgid "Time zone for log entries: {} (UTC{:+})"
+msgstr "Time zone for log entries: {} (UTC{:+})"
+
+#: ../../src/_log/capture.py:101
+msgid "<nothing was captured>"
+msgstr "<nothing was captured>"
 
 #: ../../src/diagnostics/memory_usage.py:78
 msgid "[MEMORY] disabled (dependency missing, run `pip install psutil`)"
@@ -513,3 +330,206 @@ msgstr "[MEMORY] disabled (dependency missing, run `pip install psutil`)"
 #: ../../src/diagnostics/memory_usage.py:86
 msgid "[MEMORY] {} change {:.0f} kB ({:.2f} GB), before {:.0f} kB ({:.2f} GB), after {:.0f} kB ({:.2f} GB)"
 msgstr "[MEMORY] {} change {:.0f} kB ({:.2f} GB), before {:.0f} kB ({:.2f} GB), after {:.0f} kB ({:.2f} GB)"
+
+#. CONTEXT: [TIME] <name of time measurement>
+#: ../../src/diagnostics/time_measurement.py:64
+msgid "[TIME] {} {:.3f} seconds (WALL), {:.3f} seconds (CPU)"
+msgstr "[TIME] {} {:.3f} seconds (WALL), {:.3f} seconds (CPU)"
+
+#: ../../src/io_util/normalization.py:82
+msgid "Unable to normalize variable list: `{}`"
+msgstr "Unable to normalize variable list: `{}`"
+
+#: ../../src/io_util/type_converters.py:102
+msgid "Specification '{}' not supported, must use one of '{}'"
+msgstr "Specification '{}' not supported, must use one of '{}'"
+
+#: ../../src/io_util/type_converters.py:116
+msgid "Option OPT_pandas_use_split_blocks only supports boolean values, '{}' is not supported."
+msgstr "Option OPT_pandas_use_split_blocks only supports boolean values, '{}' is not supported."
+
+#: ../../src/io_util/type_converters.py:129
+#: ../../src/io_util/type_converters.py:140
+#: ../../src/io_util/type_converters.py:150
+#: ../../src/io_util/type_converters.py:255
+#: ../../src/io_util/type_converters.py:281
+#: ../../src/io_util/type_converters.py:296
+#: ../../src/io_util/type_converters.py:333
+msgid "Unexpected error occurred while loading {} file: '{}'"
+msgstr "Unexpected error occurred while loading {} file: '{}'"
+
+#. CONTEXT: ...converting <object format> to <another object format>
+#: ../../src/io_util/type_converters.py:168
+#: ../../src/io_util/type_converters.py:180
+#: ../../src/io_util/type_converters.py:227
+#: ../../src/io_util/type_converters.py:349
+#: ../../src/io_util/type_converters.py:369
+msgid "Unexpected error occurred while converting `{}` to `{}`"
+msgstr "Unexpected error occurred while converting `{}` to `{}`"
+
+#: ../../src/io_util/type_converters.py:195
+#: ../../src/io_util/type_converters.py:215
+msgid "pandas reports failure to write to file"
+msgstr "pandas reports failure to write to file"
+
+#: ../../src/io_util/type_converters.py:198
+#: ../../src/io_util/type_converters.py:206
+#: ../../src/io_util/type_converters.py:218
+#: ../../src/io_util/type_converters.py:379
+#: ../../src/io_util/type_converters.py:396
+#: ../../src/io_util/type_converters.py:408
+#: ../../src/io_util/type_converters.py:416
+msgid "Unexpected error occurred while writing `{}` to {} file: '{}'"
+msgstr "Unexpected error occurred while writing `{}` to {} file: '{}'"
+
+#: ../../src/io_util/processing.py:58 ../../src/io_util/processing.py:119
+#: ../../src/io_util/processing.py:206 ../../src/io_util/processing.py:295
+msgid "Invalid type: `{}` only supports types: {}"
+msgstr "Invalid type: `{}` only supports types: {}"
+
+#: ../../src/io_util/processing.py:61
+msgid "Invalid type: `{}` requires identically typed datasets"
+msgstr "Invalid type: `{}` requires identically typed datasets"
+
+#: ../../src/io_util/processing.py:367
+msgid "Unsupported join backend: {}"
+msgstr "Unsupported join backend: {}"
+
+#: ../../src/io_util/io_util.py:40
+msgid "csv files are not recommended for input due to low numeric precision and inconsistent data types"
+msgstr "csv files are not recommended for input due to low numeric precision and inconsistent data types"
+
+#: ../../src/io_util/io_util.py:148
+msgid "Bytes used: {}"
+msgstr "Bytes used: {}"
+
+#: ../../src/io_util/io_util.py:160
+msgid "Dataset '{}' has {} rows and {} columns"
+msgstr "Dataset '{}' has {} rows and {} columns"
+
+#: ../../src/io_util/io_util.py:161
+msgid ""
+"Dataset '{}' has the following metadata\n"
+"{}"
+msgstr ""
+"Dataset '{}' has the following metadata\n"
+"{}"
+
+#: ../../src/io_util/io_util.py:206
+msgid "Mandatory dataset '{}' must be specified"
+msgstr "Mandatory dataset '{}' must be specified"
+
+#: ../../src/io_util/io_util.py:257
+msgid "Specifying `False` not allowed for mandatory dataset '{}'"
+msgstr "Specifying `False` not allowed for mandatory dataset '{}'"
+
+#: ../../src/io_util/io_util.py:430
+msgid "Loading dataset from file: '{}'"
+msgstr "Loading dataset from file: '{}'"
+
+#: ../../src/io_util/io_util.py:434
+msgid "File does not exist: '{}'"
+msgstr "File does not exist: '{}'"
+
+#: ../../src/io_util/io_util.py:437
+msgid "File exists: '{}'"
+msgstr "File exists: '{}'"
+
+#. CONTEXT: Loading <file format> file into <object format>
+#: ../../src/io_util/io_util.py:444
+msgid "Loading {} file into `{}`"
+msgstr "Loading {} file into `{}`"
+
+#: ../../src/io_util/io_util.py:449
+msgid "Input file type not supported: '{}'"
+msgstr "Input file type not supported: '{}'"
+
+#: ../../src/io_util/io_util.py:458 ../../src/io_util/io_util.py:462
+msgid "Converting `{}` to `{}`"
+msgstr "Converting `{}` to `{}`"
+
+#: ../../src/io_util/io_util.py:466
+msgid "Received `None`, returning `None`"
+msgstr "Received `None`, returning `None`"
+
+#: ../../src/io_util/io_util.py:469 ../../src/io_util/io_util.py:480
+#: ../../src/io_util/io_util.py:530
+msgid "Intermediate dataset's type not supported: `{}`"
+msgstr "Intermediate dataset's type not supported: `{}`"
+
+#: ../../src/io_util/io_util.py:494
+msgid "Writing dataset to file: '{}'"
+msgstr "Writing dataset to file: '{}'"
+
+#: ../../src/io_util/io_util.py:497
+msgid "Invalid type: `{}`, supports types: {}"
+msgstr "Invalid type: `{}`, supports types: {}"
+
+#. CONTEXT: Saving dataset to <file format> file: '<file path>'
+#: ../../src/io_util/io_util.py:506
+msgid "Saving dataset to {} file: '{}'"
+msgstr "Saving dataset to {} file: '{}'"
+
+#: ../../src/io_util/io_util.py:520
+msgid "Output file type not supported: '{}'"
+msgstr "Output file type not supported: '{}'"
+
+#: ../../src/io_util/io_util.py:551
+msgid "Input dataset type is `{}`, returning as-is"
+msgstr "Input dataset type is `{}`, returning as-is"
+
+#: ../../src/io_util/io_util.py:560
+msgid "Input dataset is `str`, inspecting further"
+msgstr "Input dataset is `str`, inspecting further"
+
+#: ../../src/io_util/io_util.py:562
+msgid "Input dataset invalid: empty string"
+msgstr "Input dataset invalid: empty string"
+
+#: ../../src/io_util/io_util.py:570
+msgid "Input dataset is file path: '{}'"
+msgstr "Input dataset is file path: '{}'"
+
+#: ../../src/io_util/io_util.py:579
+msgid "Input dataset file path does not exist: '{}'"
+msgstr "Input dataset file path does not exist: '{}'"
+
+#: ../../src/io_util/io_util.py:585
+msgid "Input Dataset is non-empty string with length: {}"
+msgstr "Input Dataset is non-empty string with length: {}"
+
+#: ../../src/io_util/io_util.py:590
+msgid "Input dataset specification unrecognized, assuming non-existent file path: '{}'"
+msgstr "Input dataset specification unrecognized, assuming non-existent file path: '{}'"
+
+#: ../../src/io_util/io_util.py:594
+msgid "Input dataset type not supported: `{}`"
+msgstr "Input dataset type not supported: `{}`"
+
+#: ../../src/io_util/io_util.py:640
+msgid "No destination specified, returning default format: '{}'"
+msgstr "No destination specified, returning default format: '{}'"
+
+#: ../../src/io_util/io_util.py:650 ../../src/io_util/io_util.py:654
+msgid "Output to object: `{}`"
+msgstr "Output to object: `{}`"
+
+#: ../../src/io_util/io_util.py:657
+msgid "Requested output object type not supported: '{}'"
+msgstr "Requested output object type not supported: '{}'"
+
+#: ../../src/io_util/io_util.py:661
+msgid "Validating: is destination a file path"
+msgstr "Validating: is destination a file path"
+
+#: ../../src/io_util/io_util.py:668
+msgid "Directory of output file does not exist: '{}'"
+msgstr "Directory of output file does not exist: '{}'"
+
+#: ../../src/io_util/io_util.py:673
+msgid "No directory specified for output file, using current directory: '{}'"
+msgstr "No directory specified for output file, using current directory: '{}'"
+
+#: ../../src/io_util/io_util.py:679
+msgid "Requested output options unrecognized, type: `{}`"
+msgstr "Requested output options unrecognized, type: `{}`"

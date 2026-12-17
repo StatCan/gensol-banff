@@ -7,9 +7,9 @@ include $(REL_ROOT)MakeDirPaths
 endif
 
 .PHONY: static
-static: build/libnanoarrow.a 
+static: build/libnanoarrow_static.a 
 
-build/libnanoarrow.a: build/Makefile
+build/libnanoarrow_static.a: build/Makefile
 	cd build && $(MAKE)
 
 build/Makefile:

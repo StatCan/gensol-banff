@@ -5,15 +5,12 @@ import banff
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_outlierH01_a(capfd, outlier_indata_01, outlier_inhist_01):
+def test_outlierH01_a(outlier_indata_01, outlier_inhist_01):
     #### arrange
     indata=outlier_indata_01
     indata_hist = outlier_inhist_01
 
     # arrange assertions
-    sas_log_path = os.path.dirname(__file__) + "/output-sas/outlierH01_a.txt"
-    msg_list_sas            = []
-    msg_list_sas_exact      = []
     msg_list_contains       = []
     msg_list_contains_exact = []
     expected_error_count    = None
@@ -22,52 +19,42 @@ def test_outlierH01_a(capfd, outlier_indata_01, outlier_inhist_01):
     expect_zero_rc=False
     expected_error_count    = 1
     expected_warning_count  = 0
-    msg_list_sas_exact.append("ERROR: method is mandatory")
+    msg_list_contains_exact.append("ERROR: method is mandatory")
     
     #### act
     #Create Banff call
-    try:
-        banff_call= banff.outlier(
-            indata=indata,
-            indata_hist=indata_hist,
-            #method="H",
-            mii=3,
-            mei=2,
-            unit_id="ident",
-            var="V1 V2"
-        )
-    except banff.exceptions.ProcedureCError as e:
-        rc = e.return_code
-    else:
-        rc = banff_call.rc
+    with banff.logging.capture.PythonLogRedirect(enabled=True, reprint=True) as log_cap:
+        try:
+            banff_call= banff.outlier(
+                indata=indata,
+                indata_hist=indata_hist,
+                #method="HB",
+                mii=3,
+                mei=2,
+                unit_id="ident",
+                var="V1 V2",
+                capture=True,
+            )
+        except banff.exceptions.ProcedureCError as e:
+            rc = e.return_code
+        else:
+            rc = banff_call.rc
     
     #### assert
-    out_act, err = capfd.readouterr() # get console log for arrange and act
-    msg_list_contains +=msg_list_sas
-    msg_list_sas=[]
-    msg_list_contains_exact += msg_list_sas_exact
-    msg_list_sas_exact=[]
-    sas_log_path=None
+    out_act = log_cap.captured_text
     run_standard_assertions(expect_zero_rc=expect_zero_rc, rc=rc, python_log=out_act,
-                          sas_log_path=sas_log_path, msg_list_sas=msg_list_sas, msg_list_sas_exact=msg_list_sas_exact,
                           msg_list_contains=msg_list_contains, msg_list_contains_exact=msg_list_contains_exact,
-                          pytest_capture=capfd)
+                          )
     
-    out_assert, err2 = capfd.readouterr() # get console log for assert
-    print(out_act+out_assert) # print all captured logs
-
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_outlierH01_b(capfd, outlier_indata_01, outlier_inhist_01):
+def test_outlierH01_b(outlier_indata_01, outlier_inhist_01):
     #### arrange
     indata=outlier_indata_01
     indata_hist = outlier_inhist_01
 
     # arrange assertions
-    sas_log_path = os.path.dirname(__file__) + "/output-sas/outlierH01_b.txt"
-    msg_list_sas            = []
-    msg_list_sas_exact      = []
     msg_list_contains       = []
     msg_list_contains_exact = []
     expected_error_count    = None
@@ -76,36 +63,29 @@ def test_outlierH01_b(capfd, outlier_indata_01, outlier_inhist_01):
     expect_zero_rc=False
     expected_error_count    = 1
     expected_warning_count  = 0
-    msg_list_sas_exact.append("ERROR: method is mandatory")
+    msg_list_contains_exact.append("ERROR: method is mandatory")
     
     #### act
     #Create Banff call
-    try:
-        banff_call= banff.outlier(
-            indata=indata,
-            indata_hist=indata_hist,
-            #method="H",
-            beta_i=1.5,
-            beta_e=0.5,
-            unit_id="ident",
-            var="V1 V2"
-        )
-    except banff.exceptions.ProcedureCError as e:
-        rc = e.return_code
-    else:
-        rc = banff_call.rc
+    with banff.logging.capture.PythonLogRedirect(enabled=True, reprint=True) as log_cap:
+        try:
+            banff_call= banff.outlier(
+                indata=indata,
+                indata_hist=indata_hist,
+                #method="HB",
+                beta_i=1.5,
+                beta_e=0.5,
+                unit_id="ident",
+                var="V1 V2",
+                capture=True
+            )
+        except banff.exceptions.ProcedureCError as e:
+            rc = e.return_code
+        else:
+            rc = banff_call.rc
     
     #### assert
-    out_act, err = capfd.readouterr() # get console log for arrange and act
-    msg_list_contains +=msg_list_sas
-    msg_list_sas=[]
-    msg_list_contains_exact += msg_list_sas_exact
-    msg_list_sas_exact=[]
-    sas_log_path=None
+    out_act = log_cap.captured_text
     run_standard_assertions(expect_zero_rc=expect_zero_rc, rc=rc, python_log=out_act,
-                          sas_log_path=sas_log_path, msg_list_sas=msg_list_sas, msg_list_sas_exact=msg_list_sas_exact,
                           msg_list_contains=msg_list_contains, msg_list_contains_exact=msg_list_contains_exact,
-                          pytest_capture=capfd)
-    
-    out_assert, err2 = capfd.readouterr() # get console log for assert
-    print(out_act+out_assert) # print all captured logs
+    )

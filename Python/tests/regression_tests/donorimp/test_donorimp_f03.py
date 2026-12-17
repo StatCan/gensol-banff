@@ -10,12 +10,12 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f03_a(capfd, donorimp_indata_01, donorimp_instatus_02):
+def test_donorimp_f03_a(donorimp_indata_01, donorimp_instatus_02):
     """Instatus' ident is missing
     """
     donorimp_instatus_02.rename(columns={'ident':'iden'}, inplace = True)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_01,
         instatus=donorimp_instatus_02,
         outdata=None,
@@ -33,7 +33,6 @@ def test_donorimp_f03_a(capfd, donorimp_indata_01, donorimp_instatus_02):
         data_excl_var="toexcl",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ident' in list 'unit_id' (instatus dataset) not found."
@@ -44,12 +43,12 @@ def test_donorimp_f03_a(capfd, donorimp_indata_01, donorimp_instatus_02):
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f03_b(capfd, donorimp_indata_01, donorimp_instatus_02):
+def test_donorimp_f03_b(donorimp_indata_01, donorimp_instatus_02):
     """Instatus' fieldid is missing
     """
     donorimp_instatus_02.rename(columns={'fieldid':'field'}, inplace = True)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_01,
         instatus=donorimp_instatus_02,
         outdata=None,
@@ -67,7 +66,6 @@ def test_donorimp_f03_b(capfd, donorimp_indata_01, donorimp_instatus_02):
         data_excl_var="toexcl",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'FIELDID' in list 'instatus variables' (instatus dataset) not found."
@@ -78,12 +76,12 @@ def test_donorimp_f03_b(capfd, donorimp_indata_01, donorimp_instatus_02):
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f03_c(capfd, donorimp_indata_01, donorimp_instatus_02):
+def test_donorimp_f03_c(donorimp_indata_01, donorimp_instatus_02):
     """Instatus' status is missing
     """
     donorimp_instatus_02.rename(columns={'status':'stat'}, inplace = True)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_01,
         instatus=donorimp_instatus_02,
         outdata=None,
@@ -101,7 +99,6 @@ def test_donorimp_f03_c(capfd, donorimp_indata_01, donorimp_instatus_02):
         data_excl_var="toexcl",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'STATUS' in list 'instatus variables' (instatus dataset) not found."

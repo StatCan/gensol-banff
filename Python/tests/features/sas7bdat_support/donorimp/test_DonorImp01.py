@@ -6,9 +6,9 @@ import pytest
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_donorimp_userguide_01_a(capfd):
+def test_donorimp_userguide_01_a():
     """Donor Imputation User Guide example 1"""
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
                 indata="donorimp_ug01_a_indata.sas7bdat",
                 instatus="donorimp_ug01_a_instatus.sas7bdat",
                 unit_id="IDENT", 
@@ -27,7 +27,6 @@ def test_donorimp_userguide_01_a(capfd):
                 data_excl_var="TOEXCL",
                 by="prov",
 
-                pytest_capture=capfd,
                 expected_warning_count=None,
                 expected_outdata="donorimp_ug01_a_outdata.sas7bdat",
                 # outstatus changed in version 3.1.1b12: `expected_outstatus="donorimp_ug01_a_outstatus.sas7bdat",`

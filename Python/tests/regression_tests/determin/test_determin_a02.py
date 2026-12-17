@@ -6,11 +6,11 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_determin_a02_a(capfd, determin_indata_01, determin_instatus_01):
+def test_determin_a02_a(determin_indata_01, determin_instatus_01):
     """The key variable must be character variable.  When it is numeric in the 
     input data file, error messages should be printed in the log.
     """
-    banfftest.pytest_determin(
+    banfftest.determin(
         # Procedure Parameters
         indata=determin_indata_01,
         instatus=determin_instatus_01,
@@ -20,7 +20,6 @@ def test_determin_a02_a(capfd, determin_indata_01, determin_instatus_01):
         unit_id="rec", # REVIEW: SAS used upper/lower case as used in dataset, not parameter (i.e. 'REC' not 'rec')
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'rec' in list 'unit_id' (indata dataset) must be character, but it is numeric."

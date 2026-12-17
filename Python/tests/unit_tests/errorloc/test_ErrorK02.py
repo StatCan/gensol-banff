@@ -1,14 +1,14 @@
 import pytest
-from banff.testing import pytest_errorloc
+from banff.testing import errorloc
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_errorK02(capfd, errorloc_indata_k02, errorloc_expected_outstatus_01):
+def test_errorK02(errorloc_indata_k02, errorloc_expected_outstatus_01):
     #### arrange
     errorloc_indata_k02=errorloc_indata_k02
     errorloc_indata_k02[['IDENT']]=errorloc_indata_k02[['IDENT']].fillna('')
     
-    pytest_errorloc(
+    errorloc(
         # Banff Parameters
         indata=errorloc_indata_k02,
         edits="x1>=5; x1<=10; x2>=-1; x1+x2<=50; x3>=100; x3<=150; x1+x2+x3>=135; x1+x2+x3<=210;",
@@ -18,10 +18,8 @@ def test_errorK02(capfd, errorloc_indata_k02, errorloc_expected_outstatus_01):
         ,
 
         # Unit Test Parameters
-        sas_log_name="errorK02.log",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas=[
+        msg_list_contains=[
             "Number of observations .....................................:       6     100.00%",
             "Number of observations dropped because the key is missing ..:       2      33.33%"
         ],

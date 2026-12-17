@@ -13,6 +13,8 @@ echo entered build directory: %CD%
 
 echo.
 echo build solution
-msbuild -m -t:build -p:configuration=debug jansson.sln
+set "SOLUTION=jansson.sln"
+if not exist "%SOLUTION%" set "SOLUTION=%SOLUTION%x"
+msbuild -m -t:build -p:configuration=debug %SOLUTION%
 
 popd

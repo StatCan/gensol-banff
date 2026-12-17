@@ -12,8 +12,6 @@ from collections import defaultdict # helps with assigning variable types when m
 import numpy as np # for referencing `np.float64`
 
 def run_determin_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -51,7 +49,7 @@ def run_determin_ex01(
     """), sep=r'\s+')
 
     # run Banff procedure
-    banff_call = banfftest.pytest_determin(
+    banff_call = banfftest.determin(
         indata=indata,
         instatus=determstat,
         edits="Q1 + Q2 + Q3 + Q4 - TOTAL = 0;",
@@ -59,17 +57,12 @@ def run_determin_ex01(
         unit_id="ident",
         by="prov",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_donorimp_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -129,7 +122,7 @@ def run_donorimp_ex01(
     """), sep=r'\s+')
 
     # run Banff procedure
-    banff_call = banfftest.pytest_donorimp(
+    banff_call = banfftest.donorimp(
         indata=indata,
         instatus=donorstat,
         outmatching_fields=True,
@@ -148,9 +141,6 @@ def run_donorimp_ex01(
         data_excl_var="TOEXCL",
         by="prov",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
@@ -158,8 +148,6 @@ def run_donorimp_ex01(
 
 
 def run_editstats_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -175,7 +163,7 @@ def run_editstats_ex01(
     """), sep=r'\s+').sort_values(by=['Group'])
 
     # run Banff procedure
-    banff_call = banfftest.pytest_editstat(
+    banff_call = banfftest.editstat(
         indata=indata,
         edits="""
             x1+1>=x2;
@@ -186,17 +174,12 @@ def run_editstats_ex01(
         by="Group",
         accept_negative=True,
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_errorloc_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -217,7 +200,7 @@ def run_errorloc_ex01(
     example_indata = example_indata.sort_values(by=['ZONE', 'IDENT'])
 
     # run Banff procedure
-    banff_call = banfftest.pytest_errorloc(
+    banff_call = banfftest.errorloc(
         indata=example_indata,
         edits="x1>=-5; x1<=15; x2>=30; x1+x2<=50;",
         weights="x1=1.5;",
@@ -226,17 +209,12 @@ def run_errorloc_ex01(
         unit_id="IDENT",
         by="ZONE",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_estimator_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -356,7 +334,7 @@ def run_estimator_ex01(
     estimator[character_column_list] = estimator[character_column_list].astype("string")
 
     # run Banff procedure
-    banff_call = banfftest.pytest_estimato(
+    banff_call = banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -369,17 +347,12 @@ def run_estimator_ex01(
         by="prov",
         unit_id="ident",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_massimp_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -414,7 +387,7 @@ def run_massimp_ex01(
     massimpdata = massimpdata.sort_values(by=["STAFF", "IDENT"])
 
     # run Banff procedure
-    banff_call = banfftest.pytest_massimpu(
+    banff_call = banfftest.massimpu(
         indata=massimpdata,
         min_donors=1,
         percent_donors=1,
@@ -425,17 +398,12 @@ def run_massimp_ex01(
         must_match="TOTAL",
         by="STAFF",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_outlier_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -461,9 +429,9 @@ def run_outlier_ex01(
     outlierdata = outlierdata.sort_values(by=["Prov"])
 
     # run Banff procedure
-    banff_call = banfftest.pytest_outlier(
+    banff_call = banfftest.outlier(
         indata=outlierdata,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -473,17 +441,12 @@ def run_outlier_ex01(
         var="X01 X02",
         by="Prov",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_prorate_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
@@ -505,7 +468,7 @@ def run_prorate_ex01(
     )
 
     # run Banff procedure
-    banff_call = banfftest.pytest_prorate(
+    banff_call = banfftest.prorate(
         indata=proratedata,
         edits="Q1+4Q2+2Q3+Q4=YEAR;",
         method="BASIC",
@@ -516,23 +479,18 @@ def run_prorate_ex01(
         accept_negative=True,
         unit_id="ident",
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,
     )
 
 def run_verifyedits_ex01(
-    capfd,
-    capture=False,
     expected_warning_count=None,
     expected_error_count=None,
     msg_list_contains_exact=None,
 ):
     # run Banff procedure
-    banff_call = banfftest.pytest_verifyed(
+    banff_call = banfftest.verifyed(
         edits="""
             HEN_LT20+HEN_GE20+HEN_OTH=HEN_TOT;
             2*EGG_LAID<=HEN_GE20;
@@ -545,9 +503,6 @@ def run_verifyedits_ex01(
         imply=50,
         extremal=10,
 
-        capture=capture,
-
-        pytest_capture=capfd,
         expected_warning_count=expected_warning_count,
         expected_error_count=expected_error_count,
         msg_list_contains_exact=msg_list_contains_exact,

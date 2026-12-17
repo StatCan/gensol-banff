@@ -6,12 +6,12 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_156
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_determin_b02_a(capfd, determin_indata_04, determin_instatus_02):
+def test_determin_b02_a(determin_indata_04, determin_instatus_02):
     """If the NOTSORTED option is not used with the BY statement, the current data set must 
     be sorted by the BY variable(s) first.  If not, Deterministic should not proceed.  
     Error messages should be printed to the log file.
     """
-    banfftest.pytest_determin(
+    banfftest.determin(
         # Procedure Parameters
         indata=determin_indata_04,
         instatus=determin_instatus_02,
@@ -24,7 +24,6 @@ def test_determin_b02_a(capfd, determin_indata_04, determin_instatus_02):
         presort=False,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         expected_warning_count=1,

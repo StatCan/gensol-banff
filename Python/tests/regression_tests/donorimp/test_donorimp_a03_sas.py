@@ -5,12 +5,12 @@ import banff.testing as banfftest
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_donorimp_a03_a_sas(capfd):
+def test_donorimp_a03_a_sas():
     """The key variable is mandatory. If not specified, DonorImp should not proceed.
     Error messages should be printed to the log file.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata="donorimp_a03_a_indata.sas7bdat",
         instatus="donorimp_a03_a_instatus.sas7bdat",
@@ -26,7 +26,6 @@ def test_donorimp_a03_a_sas(capfd):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: unit_id is mandatory."

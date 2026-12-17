@@ -13,6 +13,8 @@ When running Banff procedures in sequence as part of an SDE process flow, users 
 
 The Banff user guide often uses terminology from the [Generic Statistical Data Editing Model (GSDEM)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Users are encouraged to reference the GSDEM for common terminology regarding SDE concepts.
 
+The Banff package has been written and tested to support Python versions 3.10, 3.11, 3.12 and 3.13.
+
 # Table of contents
 
 - [Methodology](#methodology)
@@ -442,7 +444,8 @@ For both input and output tables, users can specify in-memory objects or files o
 | PyArrow Table         | Object | `"pyarrow"`, `"table"`, `"pyarrow table"`       | Recommended format for in-memory objects.                 | 
 | Pandas DataFrame      | Object | `"pandas"`, `"dataframe"`, `"pandas dataframe"` |                                                           |
 | Apache Parquet        | File   | `.parquet`, `.parq`                             | Minimal RAM usage, good performance with large tables.    |
-| Aparche Feather       | File   | `.feather`                                      | Least RAM usage, good performance with large tables.      |
+| Apache Arrow IPC      | File   | `.arrow`                                        | Least RAM usage, good performance with large tables.      |
+| Apache Feather        | File   | `.feather`                                      | Similar to Apache Arrow IPC                               |
 | SAS Dataset           | File   | `.sas7bdat`                                     | For testing purposes, input only; not recommended in production. |
 | Comma Separated Value | File   | `.csv`                                          | For testing purposes only; not recommended in production.  |
 
@@ -626,6 +629,7 @@ To use these functions your program must `import banff`
 
 |Function|Description|
 |--|--|
+|`banff.io_util.SAS_file_to_arrowipc_file(file_path, destination)`|Reads *SAS dataset* at `file_path` and writes it to *Arrow IPC* file at `destination`|
 |`banff.io_util.SAS_file_to_feather_file(file_path, destination)`|Reads *SAS dataset* at `file_path` and writes it to *feather* file at `destination`|
 |`banff.io_util.SAS_file_to_parquet_file(file_path, destination)`|Reads *SAS dataset* at `file_path` and writes it to *parquet* file at `destination`|
 |`banff.io_util.DF_from_sas_file(file_path)`|Reads *SAS dataset* at `file_path` and returns it as a *`pandas.DataFrame`*|
@@ -637,9 +641,9 @@ The formats used for input and output datasets will affect performance.
 
 When there may not be sufficient RAM available (due to small RAM size or large datasets), datasets should be stored on disk.  The file format selected will have an effect on performance.  Apache Parquet (`.parquet`) and Apache Feather (`.feather`) file formats currently deliver the best performance when using files for input or output datasets.  
 
-Feather should use the least amount of RAM, making it ideal for large datasets or execution environments with little RAM, it is the recommended format for temporary files.  Parquet is generally the smallest file size, however it still provides impressive read and write performance in multi-CPU environments and reasonably minimal RAM usage, it is recommended for medium-long term storage of data.  
+Feather and Arrow IPC should use the least amount of RAM, making them ideal for large datasets or execution environments with little RAM, it is the recommended format for temporary files.  Parquet is generally the smallest file size, however it still provides impressive read and write performance in multi-CPU environments and reasonably minimal RAM usage, it is recommended for medium-long term storage of data.  
 
-Using the SAS dataset format for large input datasets may result in degraded performance, particularly in environments with little RAM.  This format is only recommended for use with small datasets (under a few hundred MB).  Using the SAS format is discouraged in general, with Apache Arrow formats (*parquet* and *feather*) being recommended instead.  
+Using the SAS dataset format for large input datasets may result in degraded performance, particularly in environments with little RAM.  This format is only recommended for use with small datasets (under a few hundred MB).  Using the SAS format is discouraged in general, with Apache Arrow formats (*parquet*, *arrow IPC*, and *feather*) being recommended instead.  
 
 
 

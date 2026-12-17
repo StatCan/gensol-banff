@@ -48,7 +48,7 @@
     <ClCompile Include="$(SRC_DIR_IOUtilities)\PlatformSupport.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\_submodules\STC_C_Libraries\IOUtilities\SDataSet.c">
+    <ClCompile Include="$(SRC_DIR_IOUtilities)\SDataSet.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -92,7 +92,7 @@
     <ClInclude Include="$(SRC_DIR_IOUtilities)\IO_Messages_fr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\_submodules\STC_C_Libraries\IOUtilities\SDataSet.h">
+    <ClInclude Include="$(SRC_DIR_IOUtilities)\SDataSet.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

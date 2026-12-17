@@ -4,12 +4,12 @@ from banff.testing import assert_dataset_value
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_i02_a(capfd, donorimp_indata_02, donorimp_instatus_04):
+def test_donorimp_i02_a(donorimp_indata_02, donorimp_instatus_04):
     """If a donor was found randomly, then the number of attempts variable for 
     the corresponding recipient should be 0 in the donor map set.
     """
 
-    test_call = banfftest.pytest_donorimp(
+    test_call = banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_04,
@@ -25,17 +25,16 @@ def test_donorimp_i02_a(capfd, donorimp_indata_02, donorimp_instatus_04):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True
     )
 
-    assert_dataset_value(dataset=test_call.banff_call.outdonormap, dataset_name=test_call.banff_call._outdonormap.name, 
+    assert_dataset_value(dataset=test_call.call.outdonormap, dataset_name=test_call.call._outdonormap.name, 
                          row_num=0, col_name='RECIPIENT',           expected_values=['REC04'])
 
-    assert_dataset_value(dataset=test_call.banff_call.outdonormap, dataset_name=test_call.banff_call._outdonormap.name, 
+    assert_dataset_value(dataset=test_call.call.outdonormap, dataset_name=test_call.call._outdonormap.name, 
                          row_num=0, col_name='DONOR',               expected_values=['REC01', 'REC02', 'REC05'])
 
-    assert_dataset_value(dataset=test_call.banff_call.outdonormap, dataset_name=test_call.banff_call._outdonormap.name, 
+    assert_dataset_value(dataset=test_call.call.outdonormap, dataset_name=test_call.call._outdonormap.name, 
                          row_num=0, col_name='NUMBER_OF_ATTEMPTS',  expected_values=[0])
 
 

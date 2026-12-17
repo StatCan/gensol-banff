@@ -1,10 +1,10 @@
 import pytest
-from banff.testing import pytest_prorate
+from banff.testing import prorate
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_g02_a(capfd, prorate_indata_03, prorate_instatus_02):
-    pytest_prorate(
+def test_prorate_g02_a(prorate_indata_03, prorate_instatus_02):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_03,
         instatus=prorate_instatus_02,
@@ -16,11 +16,9 @@ def test_prorate_g02_a(capfd, prorate_indata_03, prorate_instatus_02):
         unit_id="ident",
 
         # Unit Test Parameters
-        sas_log_name="prorate_g02_a.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="""
+        msg_list_contains="""
 ERROR: Prorating edits parser: Looking for 'Variable' but found 
        'Modifier' instead.
        
@@ -32,8 +30,8 @@ ERROR: Prorating edits parser: Looking for 'Variable' but found
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_g02_b(capfd, prorate_indata_03, prorate_instatus_02):
-    pytest_prorate(
+def test_prorate_g02_b(prorate_indata_03, prorate_instatus_02):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_03,
         instatus=prorate_instatus_02,
@@ -45,11 +43,9 @@ def test_prorate_g02_b(capfd, prorate_indata_03, prorate_instatus_02):
         unit_id="ident",
 
         # Unit Test Parameters
-        sas_log_name="prorate_g02_b.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="""
+        msg_list_contains="""
 ERROR: Prorating edits parser: Looking for 'Variable' but found 
        'Modifier' instead.
        
@@ -61,8 +57,8 @@ ERROR: Prorating edits parser: Looking for 'Variable' but found
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_g02_c(capfd, prorate_indata_03, prorate_instatus_02):
-    pytest_prorate(
+def test_prorate_g02_c(prorate_indata_03, prorate_instatus_02):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_03,
         instatus=prorate_instatus_02,
@@ -74,11 +70,9 @@ def test_prorate_g02_c(capfd, prorate_indata_03, prorate_instatus_02):
         unit_id="ident",
 
         # Unit Test Parameters
-        sas_log_name="prorate_g02_c.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="""
+        msg_list_contains="""
 ERROR: Prorating edits parser: Looking for 'Variable' but found 
        'Modifier' instead.
        
@@ -90,8 +84,8 @@ ERROR: Prorating edits parser: Looking for 'Variable' but found
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_g02_d(capfd, prorate_indata_03, prorate_instatus_02):
-    pytest_prorate(
+def test_prorate_g02_d(prorate_indata_03, prorate_instatus_02):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_03,
         instatus=prorate_instatus_02,
@@ -103,11 +97,9 @@ def test_prorate_g02_d(capfd, prorate_indata_03, prorate_instatus_02):
         unit_id="ident",
 
         # Unit Test Parameters
-        sas_log_name="prorate_g02_d.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="""
+        msg_list_contains="""
 ERROR: Prorating edits parser: Looking for 'Variable' but found 
        'Modifier' instead.
        

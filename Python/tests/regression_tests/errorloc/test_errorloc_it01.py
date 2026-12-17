@@ -2,11 +2,11 @@ import pytest
 import banff.testing as banfftest
 
 @pytest.mark.m_auto_pass
-def test_errorloc_it01_a(capfd, errorloc_indata_07, errorloc_outstatus_01):
+def test_errorloc_it01_a(errorloc_indata_07, errorloc_outstatus_01):
     """Outstatus' VALUE column should contain the original value from indata
     """
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=errorloc_indata_07,
         edits="X1+X2=TOT;",
@@ -15,17 +15,16 @@ def test_errorloc_it01_a(capfd, errorloc_indata_07, errorloc_outstatus_01):
         unit_id = "REC",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=errorloc_outstatus_01
     )
 
 @pytest.mark.m_auto_pass
-def test_errorloc_it01_b(capfd, errorloc_indata_07, errorloc_outstatus_02):
+def test_errorloc_it01_b(errorloc_indata_07, errorloc_outstatus_02):
     """Outstatus' VALUE column should contain the original value from indata
     """
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=errorloc_indata_07,
         edits="X1+X2=TOT;",
@@ -34,7 +33,6 @@ def test_errorloc_it01_b(capfd, errorloc_indata_07, errorloc_outstatus_02):
         unit_id = "REC",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=errorloc_outstatus_02
     )

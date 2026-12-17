@@ -9,20 +9,19 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_159
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a02_a(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a02_a(outlier_indata_02, outlier_indata_hist_01):
 
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Procedure Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
-        method="C",
+        method="HB",
         mii=3,
         mei=2,
         unit_id="ident area",
         var="V1 V2",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=None, # disable: # of errors depends on number of datasets associated with varlist
         msg_list_contains_exact="ERROR: List 'unit_id' accepts at most 1 character variable."
@@ -33,20 +32,19 @@ def test_outlier_a02_a(capfd, outlier_indata_02, outlier_indata_hist_01):
 @pytest.mark.j_ITSLMBANFF_159
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a02_b(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a02_b(outlier_indata_02, outlier_indata_hist_01):
 
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Procedure Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
-        method="H",
+        method="HB",
         mii=3,
         mei=2,
         unit_id="ident area",
         var="V1 V2",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=None, # disable: # of errors depends on number of datasets associated with varlist
         msg_list_contains_exact="ERROR: List 'unit_id' accepts at most 1 character variable."
@@ -57,20 +55,19 @@ def test_outlier_a02_b(capfd, outlier_indata_02, outlier_indata_hist_01):
 @pytest.mark.j_ITSLMBANFF_159
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a02_c(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a02_c(outlier_indata_02, outlier_indata_hist_01):
 
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Procedure Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
-        method="S",
+        method="sg",
         beta_i=1.5,
         beta_e=0.5,
         unit_id="ident area",
         var="V1 V2",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=None, # disable: # of errors depends on number of datasets associated with varlist
         msg_list_contains_exact="ERROR: List 'unit_id' accepts at most 1 character variable."

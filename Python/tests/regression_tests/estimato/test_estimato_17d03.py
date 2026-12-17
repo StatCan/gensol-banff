@@ -7,11 +7,11 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_86 # causes 2 extra warnings vs SAS
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_estimato17d03_a(capfd, estimato_indata_03, estimato_instatus_03, estimato_indata_hist_03, estimato_instatus_hist_03, estimato_inalgorithm_03, estimato_inestimator_03):
+def test_estimato17d03_a(estimato_indata_03, estimato_instatus_03, estimato_indata_hist_03, estimato_instatus_hist_03, estimato_inalgorithm_03, estimato_inestimator_03):
     #### arrange
 
     #### act
-    banfftest.pytest_estimato(
+    banfftest.estimato(
         # Banff parameters
         indata=estimato_indata_03,
         instatus=estimato_instatus_03,
@@ -25,7 +25,6 @@ def test_estimato17d03_a(capfd, estimato_indata_03, estimato_instatus_03, estima
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_warning_count=2,
         expected_error_count=1,

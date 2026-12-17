@@ -9,11 +9,11 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_157
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_r03_a(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_r03_a(donorimp_indata_08, donorimp_instatus_02):
     """invalid `seed=2.2`
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -31,7 +31,6 @@ def test_donorimp_r03_a(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains="""ERROR: parameter 'seed' incorrect type, expecting an INTEGER constant, but received
@@ -43,12 +42,12 @@ def test_donorimp_r03_a(capfd, donorimp_indata_08, donorimp_instatus_02):
 @pytest.mark.j_ITSLMBANFF_157
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_r03_b(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_r03_b(donorimp_indata_08, donorimp_instatus_02):
     """VALID `seed=2.0`
     no error expected, 2.0 is an integer when transported through JSON
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -66,7 +65,6 @@ def test_donorimp_r03_b(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
     )
 

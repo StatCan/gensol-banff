@@ -33,6 +33,7 @@ lint.select = [
 
 # Ignored rules should be associated with a comment indicating why is it being ignored 
 lint.ignore = [
+  "RET502",   # we can implicitly `return None` using `return` when we want
   "UP038",    # rule looks bad, others agree: https://github.com/astral-sh/ruff/issues/7871
   "UP015",    # bad rule
 #  "E402",    # PEP8 recommendation, should follow

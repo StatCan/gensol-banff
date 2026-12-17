@@ -5,10 +5,10 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_m01_a(capfd, donorimp_indata_02, donorimp_instatus_05):
+def test_donorimp_m01_a(donorimp_indata_02, donorimp_instatus_05):
     """Records 1 & 4 are recipients; 2 is a donor."""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_05,
@@ -25,7 +25,6 @@ def test_donorimp_m01_a(capfd, donorimp_indata_02, donorimp_instatus_05):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains=["Number of donors ..................................:       1      33.33%",
                            "Number of recipients ..............................:       2      66.67%",
@@ -36,10 +35,10 @@ def test_donorimp_m01_a(capfd, donorimp_indata_02, donorimp_instatus_05):
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
 @pytest.mark.m_modified # spec needs updating, Banff 2.08.001 message used here
-def test_donorimp_m01_b(capfd, donorimp_indata_02, donorimp_instatus_06):
+def test_donorimp_m01_b(donorimp_indata_02, donorimp_instatus_06):
     """Records 1, 4, & 5 are recipients; 2 is a donor."""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_06,
@@ -56,7 +55,6 @@ def test_donorimp_m01_b(capfd, donorimp_indata_02, donorimp_instatus_06):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         msg_list_contains_exact="WARNING: There are not enough donors in the group processed. No imputation will be done.",

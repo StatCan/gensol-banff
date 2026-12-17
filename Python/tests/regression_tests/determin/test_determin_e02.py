@@ -3,13 +3,13 @@ import banff.testing as banfftest
 from banff.exceptions import ProcedureValidationError
 
 @pytest.mark.m_auto_pass
-def test_determin_e02_a(capfd, determin_indata_01, determin_instatus_01):
+def test_determin_e02_a(determin_indata_01, determin_instatus_01):
     """The names specified for the two output files must be different. 
     If not, Deterministic should not proceed.  
     Error messages should be printed in the log file.
     """
     try:
-        banfftest.pytest_determin(
+        banfftest.determin(
             # Procedure Parameters
             indata=determin_indata_01,
             instatus=determin_instatus_01,
@@ -21,7 +21,6 @@ def test_determin_e02_a(capfd, determin_indata_01, determin_instatus_01):
             unit_id="REC",
 
             # Test Parameters
-            pytest_capture=capfd,
         )
     except ProcedureValidationError as e:
         print(e)

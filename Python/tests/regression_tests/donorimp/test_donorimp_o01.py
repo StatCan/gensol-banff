@@ -3,11 +3,11 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_o01_a(capfd, donorimp_indata_02, donorimp_instatus_07, donorimp_outdonormap_03):
+def test_donorimp_o01_a(donorimp_indata_02, donorimp_instatus_07, donorimp_outdonormap_03):
     """To verify that the default value of the eligdon option is ORIGINAL.  
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_07,
@@ -24,7 +24,6 @@ def test_donorimp_o01_a(capfd, donorimp_indata_02, donorimp_instatus_07, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: eligdon = ORIGINAL (default)",
         msg_list_contains=[

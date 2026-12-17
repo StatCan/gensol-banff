@@ -518,7 +518,7 @@ It will instruct `pytest` to look for tests in Python's `sys.argv` variable. Gen
 import pytest
 import banff.testing as banfftest
 
-def test_donorimp_a03_a_sas(capfd):
+def test_donorimp_a03_a_sas():
     """The key variable is mandatory. If not specified, DonorImp should not proceed.
     Error messages should be printed to the log file.
     """
@@ -535,11 +535,9 @@ def test_donorimp_a03_a_sas(capfd):
         n=3,
         # unit_id="ident", # intentionally commented out
         must_match="staff",
-        data_excl_var="toexcl"
-        ,
+        data_excl_var="toexcl",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: ID is mandatory."
@@ -564,7 +562,7 @@ if __name__ == "__main__":
 #### Define a test function
 
 > ```python
-> def test_donorimp_a03_a_sas(capfd):
+> def test_donorimp_a03_a_sas():
 >     """The key variable is mandatory. If not specified, DonorImp should not proceed.
 >     Error messages should be printed to the log file.
 >     """
@@ -594,7 +592,6 @@ if __name__ == "__main__":
 >         data_excl_var="toexcl",
 > 
 >         # Test Parameters
->         pytest_capture=capfd, # this line must be included, internal use
 >         rc_should_be_zero=False,
 >         expected_error_count=1,
 >         msg_list_contains_exact="ERROR: ID is mandatory.",
@@ -762,7 +759,7 @@ In this test case the procedure is expected to pass without any errors or warnin
 import pytest
 import banff.testing as banfftest
 
-def test_donorimp_r04_a(capfd):
+def test_donorimp_r04_a():
     """To verify that the output is the same for the same value of SEED.
     """
     banfftest.pytest_donorimp(
@@ -783,7 +780,6 @@ def test_donorimp_r04_a(capfd):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_donormap="donorimp_r04_a_donormap.sas7bdat",
     )
@@ -817,7 +813,6 @@ def test_determin_a07_a(capfd, determin_indata_03, determin_instatus_01):
         unit_id="REC",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_error_count=0,
         expected_warning_count=2,

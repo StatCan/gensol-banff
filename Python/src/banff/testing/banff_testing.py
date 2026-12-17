@@ -1,21 +1,54 @@
+from abc import abstractmethod
+
 import banff
 from banff._common.src.testing.assert_helper import (
-    PytestProcedure,
-    _default_proc_kwargs,
+    _GeneralizedTester,
     get_control_dataset_path,
 )
 
 
-class PytestDetermin(PytestProcedure):
-    """Pytest helper function for Deterministic procedure."""
+class _BanffProcTester(_GeneralizedTester):
+    """Testing class generic to all Banff C procedures."""
+    def __init__(self, **kwargs):
+        # if `drop_columns is True`, configure to drop "by" variables
+        if kwargs.get("drop_columns", False) is True:
+            kwargs["drop_columns"] = self.parms.get("by", None)
 
+        # always enable capturing
+        self.parms["capture"] = True
+
+        # initialize in case procedure call fails
+        self.call = None
+
+        super().__init__(**kwargs)
+
+    def _action(self):
+        """Call subclass procedure execution method, handle certain exceptions."""
+        try:
+            self.call = self._execute_proc()
+        except banff.exceptions.ProcedureCError as e:
+            self.c_return_code = e.return_code
+        else:
+            self.c_return_code = self.call.rc
+
+    @abstractmethod
+    def _execute_proc(self):
+        """Call the Banff procedure.
+
+        Call the procedure passing all parameters.
+        If no exception occurs, populate the `ds_compare_list` attribute appropriately.
+        Return the procedure call
+        """
+
+class DeterminTester(_BanffProcTester):
+    """Wrapper for testing Deterministic procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
     def __init__(
             self,
-            #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
+            #### Test parameters
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -23,6 +56,7 @@ class PytestDetermin(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outdata        = None,
             expected_outstatus      = None,
 
@@ -45,81 +79,58 @@ class PytestDetermin(PytestProcedure):
             prefill_by_vars     = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["edits"]              = edits
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["instatus"]           = get_control_dataset_path(instatus)
+        self.parms["outstatus"]          = outstatus
+        self.parms["outdata"]            = outdata
+        self.parms["presort"]             = presort
+        self.parms["prefill_by_vars"]     = prefill_by_vars
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        # Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.determin(
-                # USER C code parameters
-
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-                edits              = edits,
-                unit_id            = unit_id,
-                by                 = by,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                instatus           = get_control_dataset_path(instatus),
-                outstatus          = outstatus,
-                outdata            = outdata,
-
-                # Fancy New Options
-                presort             = presort,
-                prefill_by_vars     = prefill_by_vars,
-
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            # create list of associated actual and expected output datasets
-            self.ds_compare_list = [
-                [self.banff_call._outdata,   expected_outdata],
-                [self.banff_call._outstatus, expected_outstatus],
-            ]
+        self._expected_outdata = get_control_dataset_path(expected_outdata)
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestDonorimp(PytestProcedure):
-    """Pytest helper function for Donor Imputation procedure."""
+    def _execute_proc(self):
+        call = banff.determin(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+            [call._outdata,   self._expected_outdata],
+            [call._outstatus, self._expected_outstatus],
+        ]
+        return call
+
+class DonorimpTester(_BanffProcTester):
+    """Wrapper for testing Donor Imputation procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -127,6 +138,7 @@ class PytestDonorimp(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outdata        = None,
             expected_outstatus      = None,
             expected_outdonormap    = None,
@@ -166,97 +178,78 @@ class PytestDonorimp(PytestProcedure):
             exclude_where_indata = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["must_match"]         = must_match
+        self.parms["data_excl_var"]      = data_excl_var
+        self.parms["rand_num_var"]       = rand_num_var
+        self.parms["random"]             = random
+        self.parms["seed"]               = seed
+        self.parms["edits"]              = edits
+        self.parms["post_edits"]         = post_edits
+        self.parms["display_level"]      = display_level
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["min_donors"]         = min_donors
+        self.parms["percent_donors"]     = percent_donors
+        self.parms["n"]                  = n
+        self.parms["eligdon"]            = eligdon
+        self.parms["n_limit"]            = n_limit
+        self.parms["mrl"]                = mrl
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["instatus"]           = get_control_dataset_path(instatus)
+        self.parms["outdata"]            = outdata
+        self.parms["outstatus"]          = outstatus
+        self.parms["outdonormap"]        = outdonormap
+        self.parms["outmatching_fields"] = outmatching_fields
+        self.parms["presort"]             = presort
+        self.parms["prefill_by_vars"]     = prefill_by_vars
+        self.parms["exclude_where_indata"] = exclude_where_indata
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.donorimp(
-                # USER C code parameters
-                unit_id            = unit_id,
-                by                 = by,
-                must_match         = must_match,
-                data_excl_var      = data_excl_var,
-                rand_num_var       = rand_num_var,
-                random             = random,
-                seed               = seed,
-                edits              = edits,
-                post_edits         = post_edits,
-                display_level      = display_level,
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-                min_donors         = min_donors,
-                percent_donors     = percent_donors,
-                n                  = n,
-                eligdon            = eligdon,
-                n_limit            = n_limit,
-                mrl                = mrl ,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                instatus           = get_control_dataset_path(instatus),
-                outdata            = outdata,
-                outstatus          = outstatus,
-                outdonormap        = outdonormap,
-                outmatching_fields = outmatching_fields,
-
-                # Fancy New Options
-                presort             = presort,
-                prefill_by_vars     = prefill_by_vars,
-                exclude_where_indata = exclude_where_indata,
-
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outdata,   expected_outdata],
-                [self.banff_call._outstatus, expected_outstatus],
-                [self.banff_call._outdonormap,  expected_outdonormap],
-                [self.banff_call._outmatching_fields,  expected_outmatching_fields],
-            ]
+        self._expected_outdata = get_control_dataset_path(expected_outdata)
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outdonormap = get_control_dataset_path(expected_outdonormap)
+        self._expected_outmatching_fields = get_control_dataset_path(expected_outmatching_fields)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestEditstat(PytestProcedure):
-    """Pytest helper function for Edit Statistics procedure."""
+    def _execute_proc(self):
+        call = banff.donorimp(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+            [call._outdata,   self._expected_outdata],
+            [call._outstatus,   self._expected_outstatus],
+            [call._outdonormap,   self._expected_outdonormap],
+            [call._outmatching_fields, self._expected_outmatching_fields],
+        ]
+        return call
+
+class EditstatTester(_BanffProcTester):
+    """Wrapper for testing Edit Statistics procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -264,6 +257,7 @@ class PytestEditstat(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outedit_applic     = None,
             expected_outedit_status     = None,
             expected_outglobal_status   = None,
@@ -289,83 +283,66 @@ class PytestEditstat(PytestProcedure):
             presort             = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["by"]                = by
+        self.parms["edits"]             = edits
+        self.parms["accept_negative"]   = accept_negative
+        self.parms["indata"]            = get_control_dataset_path(indata)
+        self.parms["outedit_applic"]    = outedit_applic
+        self.parms["outedit_status"]    = outedit_status
+        self.parms["outglobal_status"]  = outglobal_status
+        self.parms["outk_edits_status"] = outk_edits_status
+        self.parms["outedits_reduced"]  = outedits_reduced
+        self.parms["outvars_role"]      = outvars_role
+        self.parms["presort"]           = presort
+        self.parms["trace"]             = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-                self.banff_call = banff.editstat(
-                    # USER C code parameters
-                    by                 = by,
-                    edits              = edits,
-                    accept_negative    = accept_negative,
-
-                    # USER dataset references
-                    indata             = get_control_dataset_path(indata),
-                    outedit_applic     = outedit_applic,
-                    outedit_status     = outedit_status,
-                    outglobal_status   = outglobal_status,
-                    outk_edits_status  = outk_edits_status,
-                    outedits_reduced   = outedits_reduced,
-                    outvars_role       = outvars_role,
-
-                    # Fancy New Options
-                    presort             = presort,
-
-                    # OPTIONS
-                    trace               = trace,
-                    capture             = capture,
-                    **(_default_proc_kwargs | kwargs),
-                )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outedit_applic    , expected_outedit_applic,      {"drop_columns":None}],
-                [self.banff_call._outedit_status    , expected_outedit_status,      {"drop_columns":None}],
-                [self.banff_call._outglobal_status  , expected_outglobal_status,    {"drop_columns":None}],
-                [self.banff_call._outk_edits_status , expected_outk_edits_status,   {"drop_columns":None}],
-                [self.banff_call._outedits_reduced  , expected_outedits_reduced],
-                [self.banff_call._outvars_role      , expected_outvars_role,        {"drop_columns":None}],
-            ]
+        self._expected_outedit_applic = get_control_dataset_path(expected_outedit_applic)
+        self._expected_outedit_status = get_control_dataset_path(expected_outedit_status)
+        self._expected_outglobal_status = get_control_dataset_path(expected_outglobal_status)
+        self._expected_outk_edits_status = get_control_dataset_path(expected_outk_edits_status)
+        self._expected_outedits_reduced = get_control_dataset_path(expected_outedits_reduced)
+        self._expected_outvars_role = get_control_dataset_path(expected_outvars_role)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestErrorloc(PytestProcedure):
-    """Pytest helper function for Error Localization procedure."""
+    def _execute_proc(self):
+        call = banff.editstat(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+            [call._outedit_applic    , self._expected_outedit_applic,      {"drop_columns":None}],
+            [call._outedit_status    , self._expected_outedit_status,      {"drop_columns":None}],
+            [call._outglobal_status  , self._expected_outglobal_status,    {"drop_columns":None}],
+            [call._outk_edits_status , self._expected_outk_edits_status,   {"drop_columns":None}],
+            [call._outedits_reduced  , self._expected_outedits_reduced],
+            [call._outvars_role      , self._expected_outvars_role,        {"drop_columns":None}],
+        ]
+        return call
+
+class ErrorlocTester(_BanffProcTester):
+    """Wrapper for testing Error Localization procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -373,6 +350,7 @@ class PytestErrorloc(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outstatus      = None,
             expected_outreject      = None,
 
@@ -400,85 +378,64 @@ class PytestErrorloc(PytestProcedure):
             prefill_by_vars     = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["rand_num_var"]       = rand_num_var
+        self.parms["edits"]              = edits
+        self.parms["weights"]            = weights
+        self.parms["cardinality"]        = cardinality
+        self.parms["time_per_obs"]       = time_per_obs
+        self.parms["seed"]               = seed
+        self.parms["display_level"]      = display_level
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["instatus"]           = get_control_dataset_path(instatus)
+        self.parms["outstatus"]          = outstatus
+        self.parms["outreject"]          = outreject
+        self.parms["presort"]             = presort
+        self.parms["prefill_by_vars"]     = prefill_by_vars
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.errorloc(
-                # USER C code parameters
-                unit_id            = unit_id,
-                by                 = by,
-                rand_num_var       = rand_num_var,
-                edits              = edits,
-                weights            = weights,
-                cardinality        = cardinality,
-                time_per_obs       = time_per_obs,
-                seed               = seed,
-                display_level      = display_level,
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                instatus           = get_control_dataset_path(instatus),
-                outstatus          = outstatus,
-                outreject          = outreject,
-
-                # Fancy New Options
-                presort             = presort,
-                prefill_by_vars     = prefill_by_vars,
-
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outstatus, expected_outstatus],
-                [self.banff_call._outreject, expected_outreject],
-            ]
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outreject = get_control_dataset_path(expected_outreject)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestEstimato(PytestProcedure):
-    """Pytest helper function for Estimator procedure."""
+    def _execute_proc(self):
+        call = banff.errorloc(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+            [call._outstatus, self._expected_outstatus],
+            [call._outreject, self._expected_outreject],
+        ]
+        return call
+
+class EstimatoTester(_BanffProcTester):
+    """Wrapper for testing Estimator procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -486,6 +443,7 @@ class PytestEstimato(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outstatus      = None,
             expected_outdata        = None,
             expected_outacceptable  = None,
@@ -526,97 +484,82 @@ class PytestEstimato(PytestProcedure):
             exclude_where_indata_hist = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["data_excl_var"]      = data_excl_var
+        self.parms["hist_excl_var"]      = hist_excl_var
+        self.parms["seed"]               = seed
+        self.parms["verify_specs"]       = verify_specs
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["instatus"]           = get_control_dataset_path(instatus)
+        self.parms["indata_hist"]        = get_control_dataset_path(indata_hist)
+        self.parms["inalgorithm"]        = get_control_dataset_path(inalgorithm)
+        self.parms["inestimator"]        = get_control_dataset_path(inestimator)
+        self.parms["instatus_hist"]      = get_control_dataset_path(instatus_hist)
+        self.parms["outstatus"]          = outstatus
+        self.parms["outdata"]            = outdata
+        self.parms["outacceptable"]      = outacceptable
+        self.parms["outest_ef"]          = outest_ef
+        self.parms["outest_lr"]          = outest_lr
+        self.parms["outest_parm"]        = outest_parm
+        self.parms["outrand_err"]        = outrand_err
+        self.parms["presort"]             = presort
+        self.parms["prefill_by_vars"]     = prefill_by_vars
+        self.parms["exclude_where_indata"] = exclude_where_indata
+        self.parms["exclude_where_indata_hist"] = exclude_where_indata_hist
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.estimato(
-                # USER C code parameters
-                unit_id            = unit_id,
-                by                 = by,
-                data_excl_var      = data_excl_var,
-                hist_excl_var      = hist_excl_var,
-                seed               = seed,
-                verify_specs       = verify_specs,
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                instatus           = get_control_dataset_path(instatus),
-                indata_hist        = get_control_dataset_path(indata_hist),
-                inalgorithm        = get_control_dataset_path(inalgorithm),
-                inestimator        = get_control_dataset_path(inestimator),
-                instatus_hist      = get_control_dataset_path(instatus_hist),
-                outstatus          = outstatus,
-                outdata            = outdata,
-                outacceptable      = outacceptable,
-                outest_ef          = outest_ef,
-                outest_lr          = outest_lr,
-                outest_parm        = outest_parm,
-                outrand_err        = outrand_err,
-
-                # Fancy New Options
-                presort             = presort,
-                prefill_by_vars     = prefill_by_vars,
-                exclude_where_indata = exclude_where_indata,
-                exclude_where_indata_hist = exclude_where_indata_hist,
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outstatus,     expected_outstatus],
-                [self.banff_call._outdata,       expected_outdata],
-                [self.banff_call._outacceptable, expected_outacceptable,    {"drop_columns":None}],
-                [self.banff_call._outest_ef,     expected_outest_ef,        {"drop_columns":None}],
-                [self.banff_call._outest_lr,     expected_outest_lr,        {"drop_columns":None}],
-                [self.banff_call._outest_parm,   expected_outest_parm,      {"drop_columns":None}],
-                [self.banff_call._outrand_err,   expected_outrand_err,      {"drop_columns":None}],
-            ]
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outdata = get_control_dataset_path(expected_outdata)
+        self._expected_outacceptable = get_control_dataset_path(expected_outacceptable)
+        self._expected_outest_ef = get_control_dataset_path(expected_outest_ef)
+        self._expected_outest_lr = get_control_dataset_path(expected_outest_lr)
+        self._expected_outest_parm = get_control_dataset_path(expected_outest_parm)
+        self._expected_outrand_err = get_control_dataset_path(expected_outrand_err)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestMassimpu(PytestProcedure):
-    """Pytest helper function for Massimputation procedure."""
+    def _execute_proc(self):
+        call = banff.estimato(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+                    [call._outstatus,     self._expected_outstatus],
+                    [call._outdata,       self._expected_outdata],
+                    [call._outacceptable, self._expected_outacceptable,    {"drop_columns":None}],
+                    [call._outest_ef,     self._expected_outest_ef,        {"drop_columns":None}],
+                    [call._outest_lr,     self._expected_outest_lr,        {"drop_columns":None}],
+                    [call._outest_parm,   self._expected_outest_parm,      {"drop_columns":None}],
+                    [call._outrand_err,   self._expected_outrand_err,      {"drop_columns":None}],
+        ]
+        return call
+
+class MassimpuTester(_BanffProcTester):
+    """Wrapper for testing Massimputation procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -624,6 +567,7 @@ class PytestMassimpu(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outdata        = None,
             expected_outstatus      = None,
             expected_outdonormap    = None,
@@ -651,84 +595,65 @@ class PytestMassimpu(PytestProcedure):
             presort             = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["random"]             = random
+        self.parms["mrl"]                = mrl
+        self.parms["percent_donors"]     = percent_donors
+        self.parms["min_donors"]         = min_donors
+        self.parms["n_limit"]            = n_limit
+        self.parms["seed"]               = seed
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["must_impute"]        = must_impute
+        self.parms["must_match"]         = must_match
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["outdata"]            = outdata
+        self.parms["outdonormap"]        = outdonormap
+        self.parms["presort"]             = presort
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.massimpu(
-                # USER C code parameters
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-                random             = random,
-                mrl                = mrl,
-                percent_donors     = percent_donors,
-                min_donors         = min_donors,
-                n_limit            = n_limit,
-                seed               = seed,
-                unit_id            = unit_id,
-                by                 = by,
-                must_impute        = must_impute,
-                must_match         = must_match,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                outdata            = outdata,
-                outdonormap        = outdonormap,
-
-                # Fancy New Options
-                presort             = presort,
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outdata,   expected_outdata],
-                [self.banff_call._outstatus, expected_outstatus],
-                [self.banff_call._outdonormap,  expected_outdonormap],
-            ]
+        self._expected_outdata = get_control_dataset_path(expected_outdata)
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outdonormap = get_control_dataset_path(expected_outdonormap)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestOutlier(PytestProcedure):
-    """Pytest helper function for Outlier procedure."""
+    def _execute_proc(self):
+        call = banff.massimpu(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+                    [call._outdata,   self._expected_outdata],
+                    [call._outstatus, self._expected_outstatus],
+                    [call._outdonormap,  self._expected_outdonormap],
+        ]
+        return call
+
+class OutlierTester(_BanffProcTester):
+    """Wrapper for testing Outlier procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -736,6 +661,7 @@ class PytestOutlier(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outstatus      = None,
             expected_outstatus_detailed = None,
             expected_outsummary     = None,
@@ -762,6 +688,8 @@ class PytestOutlier(PytestProcedure):
             method              = None,
             side                = None,
             sigma               = None,
+            lower_p             = None,
+            upper_p             = None,
             # USER dataset references
             indata              = None,
             indata_hist         = None,
@@ -774,97 +702,78 @@ class PytestOutlier(PytestProcedure):
             exclude_where_indata = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["unit_id"]             = unit_id
+        self.parms["weight"]              = weight
+        self.parms["by"]                  = by
+        self.parms["var"]                 = var
+        self.parms["with_var"]            = with_var
+        self.parms["accept_negative"]     = accept_negative
+        self.parms["no_by_stats"]         = no_by_stats
+        self.parms["accept_zero"]         = accept_zero
+        self.parms["outlier_stats"]       = outlier_stats
+        self.parms["beta_e"]              = beta_e
+        self.parms["beta_i"]              = beta_i
+        self.parms["exponent"]            = exponent
+        self.parms["mdm"]                 = mdm
+        self.parms["mei"]                 = mei
+        self.parms["mii"]                 = mii
+        self.parms["start_centile"]       = start_centile
+        self.parms["min_obs"]             = min_obs
+        self.parms["method"]              = method
+        self.parms["side"]                = side
+        self.parms["sigma"]               = sigma
+        self.parms["lower_p"]             = lower_p
+        self.parms["upper_p"]             = upper_p
+        self.parms["indata"]              = get_control_dataset_path(indata)
+        self.parms["indata_hist"]         = get_control_dataset_path(indata_hist)
+        self.parms["outstatus"]           = outstatus
+        self.parms["outstatus_detailed"]  = outstatus_detailed
+        self.parms["outsummary"]          = outsummary
+        self.parms["presort"]             = presort
+        self.parms["exclude_where_indata"] = exclude_where_indata
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.outlier(
-                # USER C code parameters
-                unit_id             = unit_id,
-                weight              = weight,
-                by                  = by,
-                var                 = var,
-                with_var            = with_var,
-                accept_negative     = accept_negative,
-                no_by_stats         = no_by_stats,
-                accept_zero         = accept_zero,
-                outlier_stats       = outlier_stats,
-                beta_e              = beta_e,
-                beta_i              = beta_i,
-                exponent            = exponent,
-                mdm                 = mdm,
-                mei                 = mei,
-                mii                 = mii,
-                start_centile       = start_centile,
-                min_obs             = min_obs,
-                method              = method,
-                side                = side,
-                sigma               = sigma,
-
-                # USER dataset references
-                indata              = get_control_dataset_path(indata),
-                indata_hist         = get_control_dataset_path(indata_hist),
-                outstatus           = outstatus,
-                outstatus_detailed  = outstatus_detailed,
-                outsummary          = outsummary,
-
-                # Fancy New Options
-                presort             = presort,
-                exclude_where_indata = exclude_where_indata,
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            if isinstance(e.__cause__, OSError):
-                raise
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outstatus,     expected_outstatus],
-                [self.banff_call._outstatus_detailed,     expected_outstatus_detailed],
-                [self.banff_call._outsummary,    expected_outsummary,   {"drop_columns":None}],
-            ]
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outstatus_detailed = get_control_dataset_path(expected_outstatus_detailed)
+        self._expected_outsummary = get_control_dataset_path(expected_outsummary)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestProrate(PytestProcedure):
-    """Pytest helper function for Prorate procedure."""
+    def _execute_proc(self):
+        call = banff.outlier(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+                    [call._outstatus,     self._expected_outstatus],
+                    [call._outstatus_detailed,     self._expected_outstatus_detailed],
+                    [call._outsummary,    self._expected_outsummary,   {"drop_columns":None}],
+        ]
+        return call
+
+class ProrateTester(_BanffProcTester):
+    """Wrapper for testing Prorate procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -872,6 +781,7 @@ class PytestProrate(PytestProcedure):
             rc_should_be_zero       = True,
             round_data              = None,
             drop_columns            = True,
+            upcase_columns          = False,
             expected_outdata        = None,
             expected_outstatus      = None,
             expected_outreject      = None,
@@ -901,86 +811,67 @@ class PytestProrate(PytestProcedure):
             prefill_by_vars     = None,
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
+        self.parms = {}
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["no_by_stats"]        = no_by_stats
+        self.parms["verify_edits"]       = verify_edits
+        self.parms["lower_bound"]        = lower_bound
+        self.parms["upper_bound"]        = upper_bound
+        self.parms["decimal"]            = decimal
+        self.parms["edits"]              = edits
+        self.parms["method"]             = method
+        self.parms["modifier"]           = modifier
+        self.parms["unit_id"]            = unit_id
+        self.parms["by"]                 = by
+        self.parms["indata"]             = get_control_dataset_path(indata)
+        self.parms["instatus"]           = get_control_dataset_path(instatus)
+        self.parms["outstatus"]          = outstatus
+        self.parms["outdata"]            = outdata
+        self.parms["outreject"]          = outreject
+        self.parms["presort"]             = presort
+        self.parms["prefill_by_vars"]     = prefill_by_vars
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.prorate(
-                # USER C code parameters
-                accept_negative    = accept_negative,
-                no_by_stats        = no_by_stats,
-                verify_edits       = verify_edits,
-                lower_bound        = lower_bound,
-                upper_bound        = upper_bound,
-                decimal            = decimal,
-                edits              = edits,
-                method             = method,
-                modifier           = modifier,
-                unit_id            = unit_id,
-                by                 = by,
-
-                # USER dataset references
-                indata             = get_control_dataset_path(indata),
-                instatus           = get_control_dataset_path(instatus),
-                outstatus          = outstatus,
-                outdata            = outdata,
-                outreject          = outreject,
-
-                # Fancy New Options
-                presort             = presort,
-                prefill_by_vars     = prefill_by_vars,
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = [
-                [self.banff_call._outstatus, expected_outstatus],
-                [self.banff_call._outdata,   expected_outdata],
-                [self.banff_call._outreject, expected_outreject],
-            ]
+        self._expected_outstatus = get_control_dataset_path(expected_outstatus)
+        self._expected_outdata = get_control_dataset_path(expected_outdata)
+        self._expected_outreject = get_control_dataset_path(expected_outreject)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains       = msg_list_contains,
-            msg_list_contains_exact = msg_list_contains_exact,
-            expected_error_count    = expected_error_count,
-            expected_warning_count  = expected_warning_count,
-            rc_should_be_zero       = rc_should_be_zero,
-            round_data              = round_data,
-            drop_columns            = drop_columns,
-            by                      = by,
+            msg_list_contains=msg_list_contains,
+            msg_list_contains_exact=msg_list_contains_exact,
+            expected_error_count=expected_error_count,
+            expected_warning_count=expected_warning_count,
+            rc_should_be_zero=rc_should_be_zero,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
         )
 
-class PytestVerifyed(PytestProcedure):
-    """Pytest helper function for Verify Edits procedure."""
+    def _execute_proc(self):
+        call = banff.prorate(
+            **self.parms,
+        )
+        # create list of associated actual and expected output datasets
+        self.ds_compare_list = [
+                    [call._outstatus, self._expected_outstatus],
+                    [call._outdata,   self._expected_outdata],
+                    [call._outreject, self._expected_outreject],
+        ]
+        return call
+
+class VerifyedTester(_BanffProcTester):
+    """Wrapper for testing Verify Edits procedure.
+
+    Call this wrapper as you would call the procedure.  The additional test parameters
+    allow various assertions to be ran on the output log contents or datasets.
+    """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
@@ -996,45 +887,17 @@ class PytestVerifyed(PytestProcedure):
 
             # OPTIONS
             trace               = None,
-            capture             = False,
             **kwargs,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
-        if msg_list_contains is None:
-            msg_list_contains=[]
-        if msg_list_contains_exact is None:
-            msg_list_contains_exact=[]
-
-        #Create Banff call
-        print("############################# PROCEDURE LOG STARTS on next line #################################")
-        try:
-            self.banff_call = banff.verifyed(
-                # USER C code parameters
-                accept_negative    = accept_negative,
-                extremal           = extremal,
-                imply              = imply,
-                edits              = edits,
-
-                # OPTIONS
-                trace               = trace,
-                capture             = capture,
-                **(_default_proc_kwargs | kwargs),
-            )
-        except banff.exceptions.ProcedureCError as e:
-            self.c_return_code = e.return_code
-            self.ds_compare_list = []
-        else:
-            self.c_return_code = self.banff_call.rc
-            self.ds_compare_list = []
+        self.parms = {}
+        self.parms["accept_negative"]    = accept_negative
+        self.parms["extremal"]           = extremal
+        self.parms["imply"]              = imply
+        self.parms["edits"]              = edits
+        self.parms["trace"]               = trace
+        self.parms.update(**kwargs)
 
         super().__init__(
-            pytest_capture          = pytest_capture,
-            sas_log_name            = sas_log_name,
-            msg_list_sas            = msg_list_sas,
-            msg_list_sas_exact      = msg_list_sas_exact,
             msg_list_contains       = msg_list_contains,
             msg_list_contains_exact = msg_list_contains_exact,
             expected_error_count    = expected_error_count,
@@ -1042,3 +905,9 @@ class PytestVerifyed(PytestProcedure):
             rc_should_be_zero       = rc_should_be_zero,
             drop_columns            = False,
         )
+
+    def _execute_proc(self):
+        call = banff.verifyed(
+            **self.parms,
+        )
+        return call

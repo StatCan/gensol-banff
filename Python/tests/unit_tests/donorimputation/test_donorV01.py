@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorV01_b(capfd, JA_indata39, JA_instat40):
-    pytest_donorimp(
+def test_donorV01_b(JA_indata39, JA_instat40):
+    donorimp(
         # Banff Parameters
         indata=JA_indata39,
         instatus=JA_instat40,
@@ -19,11 +19,9 @@ def test_donorV01_b(capfd, JA_indata39, JA_instat40):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorV01b_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas=[
+        msg_list_contains=[
             #NOTE: the messages below split into 2 since redesigned code prints
             # more decimal places than SAS code did (i.e. "...record -0.0100000...")
             "ERROR: DONOR: The random number from the recipient record -0.01",
@@ -34,8 +32,8 @@ def test_donorV01_b(capfd, JA_indata39, JA_instat40):
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorV01_c(capfd, JA_instat40, JA_indata45):
-    pytest_donorimp(
+def test_donorV01_c(JA_instat40, JA_indata45):
+    donorimp(
         # Banff Parameters
         indata=JA_indata45,
         instatus=JA_instat40,
@@ -50,11 +48,9 @@ def test_donorV01_c(capfd, JA_instat40, JA_indata45):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorV01c_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas=[
+        msg_list_contains=[
             #NOTE: the messages below split into 2 since redesigned code prints
             # more decimal places than SAS code did (i.e. "...record -0.0100000...")
             "ERROR: DONOR: The random number from the recipient record 1.01",
@@ -65,8 +61,8 @@ def test_donorV01_c(capfd, JA_instat40, JA_indata45):
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorV01_d(capfd, JA_instat40, JA_indata46):
-    pytest_donorimp(
+def test_donorV01_d(JA_instat40, JA_indata46):
+    donorimp(
         # Banff Parameters
         indata=JA_indata46,
         instatus=JA_instat40,
@@ -81,9 +77,7 @@ def test_donorV01_d(capfd, JA_instat40, JA_indata46):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorV01d_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas="ERROR: The variable specified in rand_num_var contains one or more missing values. Please verify the contents of the rand_num_var variable."
+        msg_list_contains="ERROR: The variable specified in rand_num_var contains one or more missing values. Please verify the contents of the rand_num_var variable."
     )

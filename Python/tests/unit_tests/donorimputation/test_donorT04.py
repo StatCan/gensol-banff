@@ -1,4 +1,4 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 #@pytest.mark.m_in_development
@@ -7,7 +7,7 @@ import pytest
 #   - compare outdonormap with control dataset
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass # complete enough to be valuable at this point
-def test_donorT04(capfd, JA_indata16, JA_instat17):
+def test_donorT04(JA_indata16, JA_instat17):
     # we want to search for more than one message, so lets build a `list`
     message_list = [] # empty list
     message_list.append("NOTE: There were 2 observations dropped from indata data set because they are potential donors but toexcl value is 'E' for these observations.")
@@ -25,8 +25,7 @@ Number of observations dropped ....................:       2
     non-eligible donors ...........................:       0
     """)
 
-    # supply `message_list` for the `msg_list_sas` argument
-    pytest_donorimp(
+    donorimp(
         # Banff Parameters
         indata=JA_indata16,
         instatus=JA_instat17,
@@ -44,9 +43,7 @@ Number of observations dropped ....................:       2
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorT04_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas=message_list
+        msg_list_contains=message_list
     )
 

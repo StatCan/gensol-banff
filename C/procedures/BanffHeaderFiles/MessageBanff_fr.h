@@ -142,17 +142,18 @@
 #define MsgMINOBSInvalidValue "Valeur invalide pour " BPN_MIN_OBS ". La valeur doit être plus grande ou égale à %d."
 #define MsgMINOBSWarningValue "La valeur de " BPN_MIN_OBS " est plus petite que %d. La méthode est plus efficace avec un minimum de %d observations."
 #define MsgInvalidExponent "La valeur doit être supérieure ou égale à 0 et inférieure ou égale à 1."
-#define MsgInvalidMethod "Les mots-clés acceptables sont: CURRENT, HISTORIC, RATIO, SIGMAGAP."
+#define MsgInvalidMethod "<translation-required>"
 #define MsgInvalidSigma "Les mots-clés acceptables sont: STD, MAD."
 #define MsgInvalidSide "Les mots-clés acceptables sont: LEFT, BOTH, RIGHT."
 #define MsgInvalidStartCentile "La valeur doit être supérieure ou égale à %.0f et inférieure à %.0f."
+#define MsgInvalidLUPercentile "La valeur de " BPN_LOWER_P " doit être inférieure à celle de " BPN_UPPER_P ", 0 < " BPN_LOWER_P " < 50 and 50 < " BPN_UPPER_P " < 100."
 #define MsgMultipleStatements "Plusieurs énoncés %s. Seulement une est permise."
 
+#define MsgLegacyMethod "<translation required>"
+#define MsgAbbreviationDeprecated "<translation required>"
+
 /* CU method */
-#define MsgHISTDataSetIgnored "La table %s a été spécifiée avec la méthode des données courantes. Cette table ne sera pas utilisée." /* HIST or AUX */
-#define MsgExponentIgnored "L'option " BPN_EXPONENT " a été spécifiée avec la méthode des données courantes ou SIGMAGAP. Cette option ne sera pas utilisée."
 #define MsgNoDefaultForVar "Il est impossible de construire une liste par défaut pour l'énoncé " BPN_VAR " car aucune variable numérique n'est présente sur la table " DSN_INDATA "."
-#define MsgWithIgnored "Un énoncé " BPN_WITH " a été spécifié avec la méthode des données courantes. Cet énoncé sera ignoré."
 
 /* HT/Ratio method */
 #define MsgHTRatioMethodAcceptNegativeIgnored "" BPN_ACCEPT_NEGATIVE " ne devrait pas être spécifiée avec la méthode des ratios ou historique. Pour des raisons méthodologiques, les valeurs 0 et négatives ne seront jamais retenues."

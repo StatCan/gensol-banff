@@ -1300,7 +1300,7 @@ IO_RETURN_CODE DSW_define_column(DSW_generic* dsw, int destination_index, char* 
         rc_arrow = ADO_define_column(&dsw->ado, destination_index, (const char*)var_name, NANOARROW_TYPE_DOUBLE);
     }
     else if (var_type == IOVT_CHAR) {
-        rc_arrow = ADO_define_column(&dsw->ado, destination_index, (const char*)var_name, NANOARROW_TYPE_STRING);
+        rc_arrow = ADO_define_column(&dsw->ado, destination_index, (const char*)var_name, NANOARROW_TYPE_LARGE_STRING);
     }
     else {
         printf(MSG_PREFIX_ERROR MSG_IO_OUT_COL_TYPE_INVALID);

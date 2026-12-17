@@ -1,9 +1,9 @@
 import pytest
-from banff.testing import pytest_determin
+from banff.testing import determin
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_determin_h02(capfd, determin_indata_05, determin_instatus_02, determin_outdata_01, determin_outstatus_02):
+def test_determin_h02(determin_indata_05, determin_instatus_02, determin_outdata_01, determin_outstatus_02):
     #### arrange
     determin_indata_05.loc[0, 'TOT1'] = 176.7
     determin_instatus_02.loc[4, 'STATUS'] = 'FTI'
@@ -12,7 +12,7 @@ def test_determin_h02(capfd, determin_indata_05, determin_instatus_02, determin_
     determin_outdata_01.loc[0, 'TOT1'] = 211.8
 
     #### act
-    pytest_determin(
+    determin(
         # Outlier Parameters
         indata=determin_indata_05,
         instatus=determin_instatus_02,
@@ -23,7 +23,6 @@ def test_determin_h02(capfd, determin_indata_05, determin_instatus_02, determin_
         trace=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         expected_warning_count=1,
         rc_should_be_zero=True,
         #round_data=13, # floating point precision issue here

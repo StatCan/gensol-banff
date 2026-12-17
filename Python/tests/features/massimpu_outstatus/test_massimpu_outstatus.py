@@ -92,9 +92,9 @@ def totally_unvalidated_outstatus():
     """), sep=r'\s+')
 
 @pytest.mark.m_auto_pass
-def test_massimpu_outstatus_a(capfd, massimpdata, totally_unvalidated_outstatus):
+def test_massimpu_outstatus_a(massimpdata, totally_unvalidated_outstatus):
     # create Banff call
-    banff_call = banfftest.pytest_massimpu(
+    banff_call = banfftest.massimpu(
         indata=massimpdata,
         min_donors=1,
         percent_donors=1,
@@ -107,7 +107,6 @@ def test_massimpu_outstatus_a(capfd, massimpdata, totally_unvalidated_outstatus)
         seed=1,
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=totally_unvalidated_outstatus,
     )

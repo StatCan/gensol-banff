@@ -6,11 +6,11 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_r02_a(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_r02_a(donorimp_indata_08, donorimp_instatus_02):
     """invalid `seed=0`
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -28,7 +28,6 @@ def test_donorimp_r02_a(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         msg_list_contains="""(value chosen by the system) 
@@ -37,11 +36,11 @@ WARNING: The seed value specified is 0 and cannot be used. It has been replaced 
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_r02_b(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_r02_b(donorimp_indata_08, donorimp_instatus_02):
     """invalid `seed=-5`
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -59,7 +58,6 @@ def test_donorimp_r02_b(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         msg_list_contains="""(value chosen by the system) 

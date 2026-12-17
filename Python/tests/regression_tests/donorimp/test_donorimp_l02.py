@@ -6,10 +6,10 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_l02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_l02_a(donorimp_indata_02, donorimp_instatus_02):
     """invalid `min_donors=0`"""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -26,7 +26,6 @@ def test_donorimp_l02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: min_donors must be an integer greater than or equal to 1."
@@ -34,10 +33,10 @@ def test_donorimp_l02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_l02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_l02_b(donorimp_indata_02, donorimp_instatus_02):
     """invalid `min_donors=-4`"""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -54,7 +53,6 @@ def test_donorimp_l02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: min_donors must be an integer greater than or equal to 1."
@@ -65,10 +63,10 @@ def test_donorimp_l02_b(capfd, donorimp_indata_02, donorimp_instatus_02):
 @pytest.mark.j_ITSLMBANFF_157
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_l02_c(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_l02_c(donorimp_indata_02, donorimp_instatus_02):
     """invalid `min_donors=2.2`"""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -85,7 +83,6 @@ def test_donorimp_l02_c(capfd, donorimp_indata_02, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="""ERROR: parameter 'min_donors' incorrect type, expecting an INTEGER constant, but received

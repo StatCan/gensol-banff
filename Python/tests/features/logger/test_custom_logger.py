@@ -7,7 +7,7 @@ from io import StringIO
 import pytest
 
 @pytest.mark.m_auto_pass
-def test_custom_logger_a(capfd, indata, donorstat):
+def test_custom_logger_a(indata, donorstat):
     """run procedure with custom logger and validate log contents"""
     # we added a new column, "TOEXCL" to the indata dataframe 
     indata["TOEXCL"] = indata.apply(add_exclude, axis=1)
@@ -20,7 +20,7 @@ def test_custom_logger_a(capfd, indata, donorstat):
     handler = logging.FileHandler(temp_log_filename, encoding='utf-8', mode='w')
     my_logger.addHandler(handler)
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         logger=my_logger,  # supply custom logger
         indata=indata,
         instatus=donorstat,
@@ -40,7 +40,6 @@ def test_custom_logger_a(capfd, indata, donorstat):
         data_excl_var="TOEXCL",
         by="prov",
 
-        pytest_capture=capfd,
     )
 
     handler.close()

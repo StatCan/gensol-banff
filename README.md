@@ -22,6 +22,8 @@ When running Banff procedures in sequence as part of an SDE process flow, users 
 
 The Banff user guide often uses terminology from the [Generic Statistical Data Editing Model (GSDEM)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Users are encouraged to reference the GSDEM for common terminology regarding SDE concepts.
 
+The Banff package has been written and tested to support Python versions 3.10, 3.11, 3.12 and 3.13.
+
 ## Installation
 
 The Banff package is installed using the `pip` package installer for Python. For general information about `pip`, please see https://pip.pypa.io/en/stable/cli/pip_install/.
@@ -48,7 +50,7 @@ Please respect your organization's policies regarding the handling for Sensitive
 
 Documentation in both English and French can be found in [this folder](./docs)  and are detailed below:
 
-| Document(s)            | Description                                                                                   |
+| Document(s) | Description |
 | ---------------------- | --------------------------------------------------------------------------------------------- |
 | [User guide](./docs/EN/user_guide.md) | An overview of the Banff package, detailing concepts and parameters common to all procedures. |
 | [Procedure guides](./docs/EN/Procedure%20Guides/) | Guides for each individual Banff procedure. |
@@ -94,6 +96,8 @@ Banff est un progiciel statistique développé par Statistique Canada, et consis
 Lorsque les procédures Banff sont exécutées séquentiellement dans le cadre d'un processus de VSD, l'utilisateur est responsable des éléments d'entrée et de sortie entre les étapes. Un paquet cousin, le **processeur Banff**, est une application basée sur les métadonnées, et conçue spécifiquement pour une production VSD à grande échelle, intégrant les procédures Banff et se chargeant de la gestion des données intermédiaires.
 
 Le guide d'utilisation de Banff utilise souvent la terminologie du [Modèle générique de vérification statistique des données (MGVSD)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). Les utilisateurs sont encouragés à se référer au MGVSD pour la terminologie commune relative aux concepts de VSD.
+
+Le package Banff a été écrit et testé pour prendre en charge les versions 3.10, 3.11, 3.12 et 3.13 de Python.
 
 ## Installation
 

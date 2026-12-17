@@ -22,6 +22,7 @@ Additional features of the procedure:
 - Users can also run outlier detection on ratios of variables. In this case, only the numerators (`var`) are flagged on `outstatus`. For the denominator, users may select auxiliary variables (`with_var`) from the current period (`indata`) or from historical data (`indata_hist`).
 - Outlier detection can be performed to the right, left, or on both sides (`side`).
 - Outlier detection can be performed within by-groups (`by`), with a user-specified minimum number of observations (`min_obs`) required to perform outlier detection.
+- For the HB method, users may replace the interquartile distances with the distance between the median and a user-specified upper percentile (`upper_p`) or lower percentile (`lower_p`).
 
 For a full mathematical description of the procedure methods, with examples, please see the [Functional Description](../Banff%20Functional%20Description.pdf).
 
@@ -47,7 +48,7 @@ For details on the content of output tables, please see the [Output Tables](../o
 | Parameter       | Python type  | Description                 | 
 | ----------------| -------------| --------------------------- |
 | unit_id         | str          | Identify key variable (unit identifier) on indata and indata_hist. Mandatory. <br><br> Must be unique for each record. Records with a missing value are dropped before processing. |
-| method          | str          | Method to be used to detect outlying observations ('CURRENT', 'RATIO', 'HISTORIC' or 'SIGMAGAP'). Mandatory.<br><br> SG method is applied when `method='SIGMAGAP'`, otherwise HB method is used; please see the notes below for details.|
+| method          | str          | Choice of outlier detection method. Choices are `"HB"` for the Hidiroglou-Berthelot method or `"SG"` for the Sigma-Gap method. Mandatory.|
 | var             | str          | Variables(s) for which to find outliers. <br><br> `var` becomes mandatory when historical or auxiliary variables are used. If they are not used, `var` can be omitted; in which case all numeric variables in indata (except by-group variables) will be processed. <br><br> Example: `var = "Revenue Expenses"` |
 | with_var        | str          | Historical or auxiliary variables.<br><br> The number of variables in the `with_var` list must be the same as the `var` list. If the table indata_hist is used, then `with_var` variables are read from it, otherwise they are read from indata. If `var` and `with_var` are identical (i.e. each variable in `var` has a historical variable with the same name on indata_hist), then `with_var` can be omitted. |
 | weight          | str          | Variable to be used for weighting.<br><br> The weight is at the record level and must contain a value for each record. `weight` will be multiplied by the values of the variables for which one wants to detect outliers. Any record(s) in the input table with a missing weight will be dropped from the outlier detection.|
@@ -62,9 +63,11 @@ For details on the content of output tables, please see the [Output Tables](../o
 | beta_i          | float        | SG multiplier for imputation interval (non-negative).<br><br> 0<`beta_e`<`beta_i`. `beta_i` becomes mandatory for SG if `beta_e` is not specified.|
 | beta_e          | float        | SG multiplier for exclusion interval (non-negative).<br><br> 0<`beta_e`<`beta_i`. `beta_e` becomes mandatory for SG if `beta_i` is not specified. |
 | sigma           | str          | SG type of deviation ('MAD' or 'STD') to be calculated. Default='MAD'.<br><br> MAD: median absolute value; STD: classical standard deviation. |
+| lower_p           | int          | The lower percentile to use when calculating bounds under the HB method, if not using Q1. Must be within within $(0,50)$. Default = 25 or 100 - `upper_p` if the latter is specified. |
+| upper_p           | int          | The upper percentile to use when calculating bounds under the HB method, if not using Q3. Must be within within $(50,100)$. Default = 75 or 100 - `lower_p` if the latter is specified. |
 | outlier_stats   | bool         | Add more information to outstatus_detailed output table, including imputation and exclusion interval bounds. Default=False.|
 | accept_zero     | bool         | Treat zero values as valid. Default=False in the presence of historical or auxiliary variables, True otherwise. |
-| acceptnegative  | bool         | Treat negative values as valid. Default=False. <br><br> By default, a positivity edit is added for every variable in the list of edits; this parameter permits users to remove this restriction. If required, users may directly add positivity edits for individual variables. |
+| accept_negative  | bool         | Treat negative values as valid. Default=False. <br><br> By default, a positivity edit is added for every variable in the list of edits; this parameter permits users to remove this restriction. If required, users may directly add positivity edits for individual variables. |
 | by              | str          | Variable(s) used to partition indata into by-groups for independent processing. <br><br> Outlier detection is performed on each by-group separately. <br><br> Example: `by = "province industry"` |
 | presort         | bool         | Sorts input tables before processing, according to procedure requirements. Default=True. |
 | no_by_stats     | bool         | Reduces log output by suppressing by-group specific messages. Default=False. |
@@ -75,20 +78,23 @@ For details on the content of output tables, please see the [Output Tables](../o
 
 The identification of outliers, either for imputation or exclusion, requires user-specified thresholds. There are no default or suggested values; these depend entirely on the user's criteria for what is considered extreme. At least one threshold must be specified for each method: `mii` or `mei` for the HB method, and `beta_i` or `beta_e` for the SG method. 
 
-### Specifying outlier detection methods
+### Outlier detection for ratios of variables
 
-The `outlier` method offers a variety of ways to specify outlier detection for both single variables and ratios, with and without historical data. These depend on the combination of the `method`, `var`, and `with_var` parameters, and whether or not `indata_hist` is provided:
+For both outlier methods (HB and SG), the outlier methods can be run on either individual variables or ratios of variables, with or without historical data. Specifying a historical file (`indata_hist`) will always result in outlier detection applied to a historical trend, while the `with_var` parameter can be used to specify denominators either in the current or historical data set. The possible combinations and resulting actions are summarized in the following table:
 
-| To do this:                              | `method` parameter | `with_var` parameter | `indata_hist` provided |
-| ---------------------------------------- | ------------------ | -------------------- | ---------------------- |
-| Apply HB method to current data          | `"CURRENT"`        | No                   | No                     |
-| Apply HB method to ratio of current data | `"RATIO"`          | Yes                  | No                     |
-| Apply HB method to historical trend      | `"HISTORICAL"`     | Yes                  | Yes                    |
-| Apply SG method to current data          | `"SIGMAGAP"`       | No                   | No                     |
-| Apply SG method to ratio of current data | `"SIGMAGAP"`       | Yes                  | No                     |
-| Apply SG method to historical trend      | `"SIGMAGAP"`       | Yes                  | Yes                    |
+
+| `with_var` specified? | `indata_hist` specified? | Result |
+| --------------------- | ------------------------ | ------ |
+| No                    | No                       | Outlier detection is applied to variables (`var`) from the current data (`indata`). |
+| Yes                   | No                       | Outlier detection is applied to a ratio of variables rom the current data (`indata`), using `var` for the numerator and `with_var` for the denominator. |
+| No                    | Yes                      | Outlier detection is applied to a historical trend, using `var` for both the numerator (from `indata`) and denominator (from `indata_hist`). |
+| Yes                   | Yes                      | Outlier detection is applied to a historical ratio, using `var` for the numerator (from `indata`) and `with_var` for the denominator (from `indata_hist`). |
+
 
 The outlier detection method is always applied to the variables listed in `var`. (If not specified, outlier detection will be applied to all numerical variables on `indata` except those that are listed in the `by` parameter.) To apply outlier detection to a ratio of variables, specify the list of numerators by `var` and denominators by `with_var`; the procedure will run through the ordered pairs one-by-one. (Note that it is possible to list the same variables multiple times in both the `var` and `with_var` lists.)
 
 In `indata_hist` is provided, the procedure will use current data (from `indata`) in the numerator and historical data (from `indata_hist`) in the denominator. If `with_var` is not specified, the procedure will use the same variable in both the numerator and denominator.
 
+### User-specified percentiles
+
+By default, the Hidiroglou-Berthelot outlier detection method identifies outliers based on their distance from the medium relative to the lower interquartile distance $M - Q1$ or upper interquartile distance $Q3-M$. When calculating this range, users may optionally replace $Q1$ and $Q3$ by percentiles `lower_p` and `upper_p`. If only one is specified, the procedure will automatically assign the other to it's compliment (relative to 100) to maintain symmetry; for example, if `lower_p = 20` and `upper_p` is not specified, the procedure will set `upper_p = 80`. Users can set assymetric bounds by specifying both, or leave both blank to use the default values of $Q1$ (`lower_p = 25`) and $Q3$ (`upper_p = 75`).

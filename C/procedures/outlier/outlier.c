@@ -44,6 +44,8 @@ DESCRIPTION:  identifies outlying observations.
 #define ACCEPTZERO_GRM_NAME    BPN_ACCEPT_ZERO
 #define STARTCENTILE_GRM_NAME  BPN_START_CENTILE
 #define SIGMA_GRM_NAME         BPN_SIGMA
+#define LOWERP_GRM_NAME		   BPN_LOWER_P
+#define UPPERP_GRM_NAME		   BPN_UPPER_P
 #define SIDE_GRM_NAME          BPN_SIDE
 
 /* related to METHOD parameter */
@@ -56,6 +58,8 @@ DESCRIPTION:  identifies outlying observations.
 #define HIST_ABBREV2     "HT"
 #define RATIO_WORD       "RATIO"
 #define RATIO_ABBREV1    "R"
+#define HB_METHOD_ABBREV "HB"
+#define HB_METHOD_WORD   "HIDIROGLOU-BERTHELOT"
 #define SIGMAGAP_WORD    "SIGMAGAP"
 #define SIGMAGAP_ABBREV1 "S"
 #define SIGMAGAP_ABBREV2 "SG"
@@ -110,9 +114,9 @@ DESCRIPTION:  identifies outlying observations.
 #define OUTSUM_VN_NREJ_AUXNEG        "NRejected_AuxVarNegative"
 #define OUTSUM_VN_NFTI               "NFTI"
 #define OUTSUM_VN_NFTE               "NFTE"
-#define OUTSUM_VN_QUANTILE_FIRST     "Q1"
+#define OUTSUM_VN_LOWER_PERCENTILE   "LowerPercentile"
 #define OUTSUM_VN_QUANTILE_MEDIAN    "M"
-#define OUTSUM_VN_QUANTILE_THIRD     "Q3"
+#define OUTSUM_VN_UPPER_PERCENTILE   "UpperPercentile"
 #define OUTSUM_VN_SIGMA              "DEVIATION"
 
 #define ISNOTFOUND  -1
@@ -145,8 +149,7 @@ enum T_OUTLIER_INPUTMODE {
 typedef enum T_OUTLIER_INPUTMODE T_OUTLIER_INPUTMODE;
 
 enum T_OUTLIER_METHOD {
-	E_OUTLIER_METHOD_CURRENT,
-	E_OUTLIER_METHOD_HISTORICAL,
+	E_OUTLIER_METHOD_HB,
 	E_OUTLIER_METHOD_SIGMAGAP,
 	E_OUTLIER_METHOD__ERROR_,
 };
@@ -161,7 +164,7 @@ struct T_OUTLIER_COUNTER {
 	int ObsInByGroup[2];      /* # of obs in data set                         */
 	int ValidObsInByGroup[2]; /* # of valid obs in data set                   */
 							  /* (before substracting EmptyHistObsInByGroup   */
-							  /*  for E_OUTLIER_METHOD_HISTORICAL)            */
+							  /*  for HB method)            */
 	int MissingId[2];         /* # of missing id in data data set             */
 	int MissingWeight;        /* # of missing weight in data data set         */
 };
@@ -262,7 +265,7 @@ static IO_RETURN_CODE GetParms (SP_outlier* sp, T_OUTLIER_INPUTMODE * InputMode,
 	int *, int *, char * IdVariableName, int *, int **, /*int *, */int **, int *, int **,
 	EIT_BOOLEAN *, EIPT_POSITIVITY_OPTION *,
 	EIT_BOOLEAN * AcceptZero, double * StartCentile, EIT_OUTLIER_SIDE * Side, char * SideString,
-	EIT_OUTLIER_SIGMA * Sigma, char * SigmaString, int *);
+	EIT_OUTLIER_SIGMA * Sigma, char * SigmaString, int * LowerP, int * UpperP, int *);
 static EIT_BOOLEAN Intersect (int *, int, int *, int);
 static double MissingToSasMissing (double d);
 static void PrintCountBadDataByVar (T_OUTLIER_INPUTMODE, int, char *, int *, int *, int *,
@@ -270,10 +273,11 @@ static void PrintCountBadDataByVar (T_OUTLIER_INPUTMODE, int, char *, int *, int
 static void PrintParms (SP_outlier* sp, T_OUTLIER_INPUTMODE, T_OUTLIER_METHOD, char *, char *,
 	T_OUTSUMINFO *, double, double, double, double, double, double, int, 
 	EIT_BOOLEAN OutlierstatOption, EIPT_POSITIVITY_OPTION,
-	double StartCentile, char * SideString, char * SigmaTypeString, int ByGroupLoggingLevel);
+	double StartCentile, char * SideString, char * SigmaTypeString, int LowerP, int UpperP, int ByGroupLoggingLevel);
 static void PrintStatistics (T_OUTLIER_INPUTMODE, SP_outlier* sp, T_OUTLIER_COUNTER *, char *);
 static EIT_RETURNCODE ProcessByGroup (SP_outlier* sp, T_OUTLIER_INPUTMODE, int, char *, int *, int *, char *, int *,
-	T_OUTLIERCALLBACKINFO *, T_OUTSUMINFO *, double, double, double, double, double, double, int, EIT_OUTLIER_SIDE Side, EIT_OUTLIER_SIGMA, double, char *, int);
+	T_OUTLIERCALLBACKINFO *, T_OUTSUMINFO *, double, double, double, double, double, double, int, 
+	EIT_OUTLIER_SIDE Side, EIT_OUTLIER_SIGMA, int, int, double, char *, int);
 static PROC_RETURN_CODE ReadByGroup (SP_outlier* sp, T_OUTLIER_INPUTMODE, char *, int, double *,
 	double * WeightVariableValue, char *, double *, T_OUTLIERCALLBACKINFO *, T_OUTLIER_COUNTER *, char *, int);
 static EIT_READCALLBACK_RETURNCODE ReadCDData (void *, char **, double *, double *);
@@ -290,7 +294,7 @@ static EIT_RETURNCODE ValidateIDInHist (SP_outlier* sp, char *, char *, int *);
 static EIT_RETURNCODE ValidateParms (SP_outlier* sp, T_OUTLIER_INPUTMODE InputMode, T_OUTLIER_METHOD Method,
 	double, double, double, double, double, double, int, EIPT_POSITIVITY_OPTION, char *,
 	EIT_BOOLEAN AcceptZero, double StartCentile,
-	EIT_OUTLIER_SIDE Side, char * SideString, char * SigmaTypeString);
+	EIT_OUTLIER_SIDE Side, char * SideString, char * SigmaTypeString, int lower_p, int upper_p);
 static EIT_RETURNCODE ValidateVARInHist (SP_outlier* sp, int, int *, char *, int *);
 static EIT_BOOLEAN VerifyEnoughObsByGroup (SP_outlier* sp, T_OUTLIER_INPUTMODE, int, char *,
 	T_OUTLIER_COUNTER *, EIT_DATATABLE *, int);
@@ -343,6 +347,8 @@ EXPORTED_FUNCTION int outlier(
 	char SideString[MAX_LENGTH_NAME8+1]		= { 0 };
 	EIT_OUTLIER_SIGMA Sigma					= { 0 };
 	char SigmaString[MAX_LENGTH_NAME8+1]	= { 0 };
+	int LowerP;
+	int UpperP;
 	double StartCentile;
 	T_OUTLIERCALLBACKINFO UserData			= { 0 };
     T_OUTSUMINFO OutSumData					= { 0 };
@@ -422,7 +428,8 @@ EXPORTED_FUNCTION int outlier(
 		&WithVariablesPosition,
 		&UserData.NumberOfWeightVariables, &WeightVariablePosition,
 		&UserData.OutlierstatOption, &UserData.PositivityOption,
-		&UserData.AcceptZero, &StartCentile, &Side, SideString, &Sigma, SigmaString, &ByGroupLoggingLevel);
+		&UserData.AcceptZero, &StartCentile, &Side, SideString, &Sigma, SigmaString, 
+		&LowerP, &UpperP, &ByGroupLoggingLevel);
 	if (rc_get_parms != IORC_SUCCESS) {
 		proc_exit_code = BRC_FAIL_READ_PARMS_LEGACY;
 		goto error_cleanup;
@@ -439,11 +446,11 @@ EXPORTED_FUNCTION int outlier(
 	PrintParms (&sp, InputMode, UserData.Method, MethodString, HistAuxKeyword,
 		&OutSumData, MEI, MII, MinimumDistanceMultiplier, Exponent, BetaE, BetaI,
 		MinObs, UserData.OutlierstatOption, UserData.PositivityOption,
-		StartCentile, SideString, SigmaString, ByGroupLoggingLevel);
+		StartCentile, SideString, SigmaString, LowerP, UpperP, ByGroupLoggingLevel);
 
 	rc = ValidateParms (&sp, InputMode, UserData.Method, MEI, MII, MinimumDistanceMultiplier, Exponent,
 		BetaE, BetaI, MinObs, UserData.PositivityOption, HistAuxKeyword,
-		UserData.AcceptZero, StartCentile, Side, SideString, SigmaString);
+		UserData.AcceptZero, StartCentile, Side, SideString, SigmaString, LowerP, UpperP);
 	if (rc == EIE_FAIL) {
 		proc_exit_code = BRC_FAIL_VALIDATION_LEGACY;
 		goto error_cleanup;
@@ -545,7 +552,7 @@ EXPORTED_FUNCTION int outlier(
 			rc = ProcessByGroup (&sp, InputMode, NumberOfVarVariables, VarVariableName,
 				VarVariablesPosition, WeightVariablePosition, WithVariableName, WithVariablesPosition,
 				&UserData, &OutSumData, MEI, MII, MinimumDistanceMultiplier, Exponent, BetaE, BetaI, MinObs,
-				Side, Sigma, StartCentile, HistAuxKeyword, ByGroupLoggingLevel);
+				Side, Sigma, LowerP, UpperP, StartCentile, HistAuxKeyword, ByGroupLoggingLevel);
 			if (ByGroupLoggingLevel != 1) EI_PrintMessages ();
 			else EI_ClearMessageList();
 			if (rc == EIE_FAIL) {
@@ -661,7 +668,6 @@ error_cleanup:
 	TIME_WALL_STOPDIFF(main);
 
 	deinit_runtime_env();
-
 	return proc_exit_code;
 } /*fin du Main */
 
@@ -971,7 +977,7 @@ static PROC_RETURN_CODE DefineGatherWrite (
 			NumberOfVariables += 4; //AuxVarID, NRejected_AuxMiss, NRej_AuxZero, NRej_AuxNeg
 		}
 		/* add method specific variables */
-		if ((UserData->Method == E_OUTLIER_METHOD_CURRENT) || (UserData->Method == E_OUTLIER_METHOD_HISTORICAL))
+		if (UserData->Method == E_OUTLIER_METHOD_HB)
 			NumberOfVariables += 3;//3 quantiles
 		else if (UserData->Method == E_OUTLIER_METHOD_SIGMAGAP){
 			NumberOfVariables += 1;// sigma (deviation)
@@ -1086,15 +1092,15 @@ static PROC_RETURN_CODE DefineGatherWrite (
 			return PRC_FAIL_WRITE_DATA;
 		}
 		/* method specific fields */
-		if ((UserData->Method == E_OUTLIER_METHOD_CURRENT) || (UserData->Method == E_OUTLIER_METHOD_HISTORICAL)){
+		if (UserData->Method == E_OUTLIER_METHOD_HB){
 			/* HB quantiles */
-			if (PRC_SUCCESS != DefineDoubleForOutput(dsw, var_added++, OUTSUM_VN_QUANTILE_FIRST, &OutSumData->Q1, sizeof(double))) {
+			if (PRC_SUCCESS != DefineDoubleForOutput(dsw, var_added++, OUTSUM_VN_LOWER_PERCENTILE, &OutSumData->Q1, sizeof(double))) {
 				return PRC_FAIL_WRITE_DATA;
 			}
 			if (PRC_SUCCESS != DefineDoubleForOutput(dsw, var_added++, OUTSUM_VN_QUANTILE_MEDIAN, &OutSumData->M, sizeof(double))) {
 				return PRC_FAIL_WRITE_DATA;
 			}
-			if (PRC_SUCCESS != DefineDoubleForOutput(dsw, var_added++, OUTSUM_VN_QUANTILE_THIRD, &OutSumData->Q3, sizeof(double))) {
+			if (PRC_SUCCESS != DefineDoubleForOutput(dsw, var_added++, OUTSUM_VN_UPPER_PERCENTILE, &OutSumData->Q3, sizeof(double))) {
 				return PRC_FAIL_WRITE_DATA;
 			}
 		}
@@ -1289,40 +1295,40 @@ static T_OUTLIER_METHOD GetOutlierMethod (
 		SUtil_NullTerminate (MethodString, MAX_LENGTH_NAME8);
 
 		/* validate string method */
-		if ((strcmp (MethodString, CURRENT_ABBREV1) == 0) ||
-				(strcmp (MethodString, CURRENT_ABBREV2) == 0) ||
-				(strcmp (MethodString, CURRENT_WORD) == 0)) {
-			strcpy (MethodString, CURRENT_WORD);
-			return E_OUTLIER_METHOD_CURRENT;
+		if (strcmp(MethodString, HB_METHOD_ABBREV) == 0) {
+			strcpy(MethodString, HB_METHOD_WORD);
+			return E_OUTLIER_METHOD_HB;
 		}
-		else if ((strcmp (MethodString, HIST_ABBREV1) == 0) ||
-				(strcmp (MethodString, HIST_ABBREV2) == 0) ||
-				(strcmp (MethodString, HIST_WORD) == 0)) {
-			strcpy (MethodString, HIST_WORD);
-			return E_OUTLIER_METHOD_HISTORICAL;
-		}
-		else if ((strcmp (MethodString, RATIO_ABBREV1) == 0) ||
-				(strcmp (MethodString, RATIO_WORD) == 0)) {
-			strcpy (MethodString, RATIO_WORD);
-			return E_OUTLIER_METHOD_HISTORICAL;
-		}
-		else if ((strcmp (MethodString, SIGMAGAP_ABBREV1) == 0) ||
-				(strcmp (MethodString, SIGMAGAP_ABBREV2) == 0) ||
-				(strcmp (MethodString, SIGMAGAP_WORD) == 0)) {
-			strcpy (MethodString, SIGMAGAP_WORD);
+		else if (strcmp(MethodString, SIGMAGAP_ABBREV2) == 0) {
+			strcpy(MethodString, SIGMAGAP_WORD);
 			return E_OUTLIER_METHOD_SIGMAGAP;
 		}
-		else {
-			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualString, METHOD_GRM_NAME, MethodString);
-			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgParmInvalid " " MsgInvalidMethod, METHOD_GRM_NAME);
-			return E_OUTLIER_METHOD__ERROR_;
+		else if (
+			(strcmp (MethodString, CURRENT_ABBREV1) == 0) ||
+			(strcmp (MethodString, CURRENT_ABBREV2) == 0) ||
+			(strcmp (MethodString, CURRENT_WORD) == 0) ||
+			(strcmp (MethodString, HIST_ABBREV1) == 0) ||
+			(strcmp (MethodString, HIST_ABBREV2) == 0) ||
+			(strcmp (MethodString, HIST_WORD) == 0) ||
+			(strcmp (MethodString, RATIO_ABBREV1) == 0) ||
+			(strcmp (MethodString, RATIO_WORD) == 0)
+		) {
+			IO_PRINT_LINE(SAS_MESSAGE_PREFIX_ERROR MsgLegacyMethod);
 		}
+		else if (
+			(strcmp(MethodString, SIGMAGAP_ABBREV1) == 0) ||
+			(strcmp(MethodString, SIGMAGAP_WORD) == 0)
+		) {
+			IO_PRINT_LINE(SAS_MESSAGE_PREFIX_ERROR MsgAbbreviationDeprecated);
+		}
+		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualString, METHOD_GRM_NAME, MethodString);
+		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgParmInvalid " " MsgInvalidMethod, METHOD_GRM_NAME);
+		return E_OUTLIER_METHOD__ERROR_;
 	}
 	IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmNotSpecified, METHOD_GRM_NAME);
 	IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgParmMandatory, METHOD_GRM_NAME);
 	return E_OUTLIER_METHOD__ERROR_;
 
-//	return E_OUTLIER_METHOD_SIGMAGAP; //for lint, will not be reached
 }
 /*
 Reads procedure parameters.
@@ -1356,6 +1362,8 @@ static IO_RETURN_CODE GetParms (
 	char * SideString,
 	EIT_OUTLIER_SIGMA * Sigma,
 	char * SigmaString,
+	int * LowerP,
+	int * UpperP,
 	int * ByGroupLoggingLevel)
 {
 	//if method is wrong, quit.
@@ -1375,10 +1383,6 @@ static IO_RETURN_CODE GetParms (
 			*InputMode = E_OUTLIER_INPUTMODE_2DS_NOWITH;
 		else // two different variable names
 			*InputMode = E_OUTLIER_INPUTMODE_2DS_WITH;
-
-	if (*Method == E_OUTLIER_METHOD_CURRENT)
-		//if Method is CURRENT, set InputMode to 1DS_NOWITH
-		*InputMode = E_OUTLIER_INPUTMODE_1DS_NOWITH;
 
 	/* Initialize "HistAuxKeyword" given to specify secondary input data set */
 	/* `AUX` explained: 
@@ -1427,6 +1431,27 @@ static IO_RETURN_CODE GetParms (
 		*MinObs = EIM_OUTLIER_DEFAULT_MINOBS;
 	else
 		*MinObs = (int)sp->min_obs.value;
+
+	if (sp->lower_p.meta.is_specified == IOSV_NOT_SPECIFIED) {
+		if (sp->upper_p.meta.is_specified == IOSV_NOT_SPECIFIED) {
+			*LowerP = EIM_OUTLIER_DEFAULT_LOWERP;
+			*UpperP = EIM_OUTLIER_DEFAULT_UPPERP;
+		}
+		else {
+			*LowerP = 100 - (int)sp->upper_p.value;
+			*UpperP = (int)sp->upper_p.value;
+		}
+	}
+	else {
+		if (sp->upper_p.meta.is_specified == IOSV_NOT_SPECIFIED) {
+			*LowerP = (int)sp->lower_p.value;
+			*UpperP = 100 - (int)sp->lower_p.value;
+		}
+		else {
+			*LowerP = (int)sp->lower_p.value;
+			*UpperP = (int)sp->upper_p.value;
+		}
+	}
 
 	if (VL_is_specified(&sp->dsr_indata.dsr.VL_unit_id)) {
 		*IdPositionData = sp->dsr_indata.dsr.VL_unit_id.positions[0];
@@ -1636,6 +1661,9 @@ BETAE					n		n		y
 BETAI					n		n		y
 SIGMA					n		n		y
 STARTCENTILE			n		n		y
+
+LOWER_P					y		y		y
+UPPER_P					y		y		y
 */
 static void PrintParms (
 	SP_outlier* sp,
@@ -1656,6 +1684,8 @@ static void PrintParms (
 	double StartCentile,
 	char * SideString,
 	char * SigmaString,
+	int LowerP,
+	int UpperP,
 	int ByGroupLoggingLevel)
 {
 	char s[101];
@@ -1719,7 +1749,13 @@ static void PrintParms (
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualString MsgDefault, MDM_GRM_NAME, s);
 
 	sprintf (s, "%.*g", 6, Exponent);
-	if (Method != E_OUTLIER_METHOD_HISTORICAL) {
+	if (
+		Method == E_OUTLIER_METHOD_SIGMAGAP
+		|| (
+			Method == E_OUTLIER_METHOD_HB
+			&& InputMode == E_OUTLIER_INPUTMODE_1DS_NOWITH
+		)
+	) {
 		if (sp->exponent.meta.is_specified == IOSV_SPECIFIED)
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualString MsgNotUsed, EXPONENT_GRM_NAME, s);
 	}
@@ -1769,6 +1805,16 @@ static void PrintParms (
 		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger MsgDefault, MINOBS_GRM_NAME, MinObs);
 	else
 		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger, MINOBS_GRM_NAME, MinObs);
+
+	if (sp->lower_p.meta.is_specified == IOSV_NOT_SPECIFIED)
+		IO_PRINT_LINE(SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger MsgDefault, LOWERP_GRM_NAME, LowerP);
+	else
+		IO_PRINT_LINE(SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger, LOWERP_GRM_NAME, LowerP);
+
+	if (sp->upper_p.meta.is_specified == IOSV_NOT_SPECIFIED)
+		IO_PRINT_LINE(SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger MsgDefault, UPPERP_GRM_NAME, UpperP);
+	else
+		IO_PRINT_LINE(SAS_MESSAGE_PREFIX_NOTE MsgParmEqualInteger, UPPERP_GRM_NAME, UpperP);
 
 	if (OutlierstatOption)
 		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_NOTE OUTLIERSTAT_GRM_NAME);
@@ -1957,6 +2003,8 @@ static EIT_RETURNCODE ProcessByGroup (
 	int MinObs,
 	EIT_OUTLIER_SIDE Side,
 	EIT_OUTLIER_SIGMA Sigma,
+	int LowerP,
+	int UpperP,
 	double StartCentile,
 	char * HistAuxKeyword,
 	int ByGroupLoggingLevel)
@@ -1999,12 +2047,12 @@ static EIT_RETURNCODE ProcessByGroup (
 		UserData->Data = UserData->DataTable->Data[UserData->DataTableIndex];
 		UserData->NumberOfDataRead = 0;
 
-		if (UserData->Method == E_OUTLIER_METHOD_CURRENT)
+		if (UserData->Method == E_OUTLIER_METHOD_HB && InputMode == E_OUTLIER_INPUTMODE_1DS_NOWITH)
 			rc = EI_CDOutlier (&sp->dsw_outstatus, &sp->dsw_outstatus_detailed, ReadCDData, WriteStatus, OutSumData, Side, MEI, MII,
-				MinimumDistanceMultiplier, MinObs, (EIT_BOOLEAN) (UserData->NumberOfWeightVariables != 0));
-		else if (UserData->Method == E_OUTLIER_METHOD_HISTORICAL)
+				MinimumDistanceMultiplier, MinObs, LowerP, UpperP, (EIT_BOOLEAN) (UserData->NumberOfWeightVariables != 0));
+		else if (UserData->Method == E_OUTLIER_METHOD_HB && InputMode != E_OUTLIER_INPUTMODE_1DS_NOWITH)
 			rc = EI_HTOutlier (&sp->dsw_outstatus, &sp->dsw_outstatus_detailed, ReadHTData, WriteStatus, OutSumData, Side, MEI, MII,
-				MinimumDistanceMultiplier, MinObs, Exponent, (EIT_BOOLEAN) (UserData->NumberOfWeightVariables != 0));
+				MinimumDistanceMultiplier, MinObs, Exponent, LowerP, UpperP, (EIT_BOOLEAN) (UserData->NumberOfWeightVariables != 0));
 		else { // UserData->Method == E_OUTLIER_METHOD_SIGMAGAP
 			if (InputMode == E_OUTLIER_INPUTMODE_1DS_NOWITH)
 				rc = EI_OutlierSigmagap (&sp->dsw_outstatus, &sp->dsw_outstatus_detailed, ReadCDData, WriteStatus, OutSumData, Side, Sigma, BetaE, BetaI, StartCentile,
@@ -2571,7 +2619,9 @@ static EIT_RETURNCODE ValidateParms (
 	double StartCentile,
 	EIT_OUTLIER_SIDE Side,
 	char * SideString,
-	char * SigmaString)
+	char * SigmaString,
+	int LowerP,
+	int UpperP)
 {
 	int bylistrc;
 	EIT_RETURNCODE rc = EIE_SUCCEED;
@@ -2586,17 +2636,13 @@ static EIT_RETURNCODE ValidateParms (
 		rc = EIE_FAIL;
 	}
 
-	if (Method == E_OUTLIER_METHOD_HISTORICAL) {
-		if (InputMode == E_OUTLIER_INPUTMODE_1DS_NOWITH) {
-			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgHTRatioMethodBadSpecifications);
-			rc = EIE_FAIL;
-		}
+	if (Method == E_OUTLIER_METHOD_HB && InputMode != E_OUTLIER_INPUTMODE_1DS_NOWITH) {
 		if (!(0 <= Exponent && Exponent <= 1)) {
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgParmInvalid " " MsgInvalidExponent, EXPONENT_GRM_NAME);
 			rc = EIE_FAIL;
 		}
 	}
-	if (Method != E_OUTLIER_METHOD_CURRENT) {
+	if (!(Method==E_OUTLIER_METHOD_HB && InputMode == E_OUTLIER_INPUTMODE_1DS_NOWITH)) {
 		/* Number of variables in VAR and WITH are equal */
 		if ((sp->dsr_indata_hist.VL_var.count != 0) && (sp->dsr_indata.VL_var.count != sp->dsr_indata_hist.VL_var.count)) {
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_ERROR MsgHTRatioMethodDifferentSizeForVarAndWith);
@@ -2774,16 +2820,6 @@ static EIT_RETURNCODE ValidateParms (
 		}
 	}
 
-	if (Method == E_OUTLIER_METHOD_CURRENT) {
-		if (sp->dsr_indata_hist.dsr.is_specified == IOSV_SPECIFIED)
-			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_WARNING MsgHISTDataSetIgnored, HistAuxKeyword);
-		if (sp->with_var.meta.is_specified == IOSV_SPECIFIED)
-			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_WARNING MsgWithIgnored);
-	}
-	/* - Comment out Exponent message *-*-June 10, 2013 -
-	if (SFTYPE (proc.head, EXPONENT_GRM_NB) != 0 && (Method == E_OUTLIER_METHOD_SIGMAGAP || Method == E_OUTLIER_METHOD_CURRENT))
-		IO_PRINT_LINE (SAS_MESSAGE_PREFIX_WARNING MsgExponentIgnored);
-    */
 	if (Method == E_OUTLIER_METHOD_SIGMAGAP) {
 		if (MinObs >= EIM_OUTLIER_MINIMUM_MINOBS_SIGMAGAP && MinObs < EIM_OUTLIER_DEFAULT_MINOBS)
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_WARNING MsgMINOBSWarningValue, EIM_OUTLIER_DEFAULT_MINOBS, EIM_OUTLIER_DEFAULT_MINOBS);
@@ -2791,6 +2827,15 @@ static EIT_RETURNCODE ValidateParms (
 	else {
 		if (MinObs >= EIM_OUTLIER_MINIMUM_MINOBS_HB && MinObs < EIM_OUTLIER_DEFAULT_MINOBS)
 			IO_PRINT_LINE (SAS_MESSAGE_PREFIX_WARNING MsgMINOBSWarningValue, EIM_OUTLIER_DEFAULT_MINOBS, EIM_OUTLIER_DEFAULT_MINOBS);
+	}
+
+	if (Method == E_OUTLIER_METHOD_HB) {
+		if ((LowerP < EIM_OUTLIER_MINIMUM_LOWERP || LowerP >= EIM_OUTLIER_DEFAULT_MEDIAN) ||
+			(UpperP <= EIM_OUTLIER_DEFAULT_MEDIAN || UpperP > EIM_OUTLIER_MAXIMUM_UPPERP) ||
+			LowerP >= UpperP) {
+			IO_PRINT_LINE(SAS_MESSAGE_PREFIX_ERROR MsgInvalidLUPercentile);
+			rc = EIE_FAIL;
+		}
 	}
 
 	return rc;

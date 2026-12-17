@@ -6,10 +6,12 @@ from banff import (
 from banff._common.src._log import capture as log_capture
 from banff._common.src.proc import GeneralizedProcedure
 from banff._common.src.proc.validation import (
+    get_duplicated_columns,
     string_parm_is_empty,
     validate_arg_type,
 )
 from banff.exceptions import (
+    ProcedureInputError,
     ProcedureValidationError,
 )
 from banff.nls import _
@@ -83,13 +85,13 @@ class BanffProcedure(GeneralizedProcedure):
             # Banff Processor (BP) calling, configure C log redirection to BP stream
             log.debug(_("Configuring procedure-level logging for Banff Processor log redirection"))
             streams = [h.stream for h in keyword_args["_BP_c_log_handlers"]]
-            self._c_log_redirect = log_capture.c_log_redirect(
+            self._CCodeLogRedirect = log_capture.CCodeLogRedirect(
                 enabled=True,
                 reprint=True,
                 reprint_file=streams,
             )
             # and disable Python log redirection
-            self._py_log_redirect = log_capture.proc_py_log_redirect(enabled=False)
+            self._py_log_redirect = log_capture.PythonLogRedirect(enabled=False)
         else:
             super()._init_capture(
                 capture=capture,
@@ -142,6 +144,14 @@ class BanffProcedure(GeneralizedProcedure):
         """Perform some processing on input datasets prior to packing for C code."""
         log_lcl = self._get_stack_logger(log)
 
+        # Currently Banff procs do not support duplicate column names regardless of case
+        for ds in self._input_datasets:
+            dupe_cols = get_duplicated_columns(ds.ds_intermediate)
+            if dupe_cols:
+                mesg = _("Dataset {} may not contain duplicate column names, regardless of case: {}.").format(ds.name, dupe_cols)
+                log_lcl.error(mesg)
+                raise ProcedureInputError(mesg)
+
         ## exclude_where_indata
         if hasattr(self, "_exclude_where_indata"):
             log_lcl.info(_("Preprocessing: `exclude_where_indata='{}'`").format(self._exclude_where_indata))
@@ -191,6 +201,8 @@ class BanffProcedure(GeneralizedProcedure):
             "beta_i",
             "lower_bound",
             "upper_bound",
+            "lower_p",
+            "upper_p",
             "cardinality",
             "exponent",
             "mdm",

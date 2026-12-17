@@ -1,10 +1,10 @@
 import pytest
-from banff.testing import pytest_massimpu
+from banff.testing import massimpu
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_massimpu_b01(capfd, massimpu_indata_03_char_ident):
-    pytest_massimpu(
+def test_massimpu_b01(massimpu_indata_03_char_ident):
+    massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03_char_ident,
         min_donors=2,
@@ -14,9 +14,7 @@ def test_massimpu_b01(capfd, massimpu_indata_03_char_ident):
         must_match="total staff",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_b01.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
-        msg_list_sas_exact="ERROR: must_impute is mandatory"
+        msg_list_contains_exact="ERROR: must_impute is mandatory"
     )

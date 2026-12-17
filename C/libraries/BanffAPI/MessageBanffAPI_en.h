@@ -15,9 +15,10 @@
 #define M10016 "Estimator %d did not meet the PERCENTCRITERIA: target %-4.1f actual %-4.1f"
 #define M10017 "Estimator %d will not be processed."
 #define M10018 "Number of records used in Outlier Detection : %ld."
-#define M10019 "Value of the 25th percentile :"
-#define M10020 "Value of the 50th percentile :"
-#define M10021 "Value of the 75th percentile :"
+#define M10019 "Value of percentile P"
+//#define M10019 "Value of the 25th percentile:" //Deprecated with the addition of variable Outlier percentiles
+#define M10020 "Value of the 50th percentile:" //Deprecated with the addition of variable Outlier percentiles
+#define M10021 "Value of the 75th percentile:" //Deprecated with the addition of variable Outlier percentiles
 #define M10022 "MDM specified will be ignored because the value of the median is 0."
 #define M10023 "The median of the ratios : %.5f"
 #define M10024 "MDM specified will be ignored because the value of the median of effects is 0."

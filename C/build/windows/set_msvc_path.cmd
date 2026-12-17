@@ -9,7 +9,7 @@ REM   Debugging: define %DEBUG% to have extra info printed to the console
 
 @REM set default values
 set DS=\
-set BASE_PATH=C:%DS%Program Files (x86)%DS%Microsoft Visual Studio%DS%
+set "PROG_ARCH=Program Files (x86)"
 set YEAR=2019
 set EDITION=enterprise
 set PLATFORM=64
@@ -25,13 +25,17 @@ if NOT "%~2"=="" (
     set YEAR=%~2
     if NOT "%~3"=="" (
         set EDITION=%~3
-    )
         if NOT "%~4"=="" (
             set PLATFORM=%~4
+            if NOT "%~5"=="" (
+                set "PROG_ARCH=%~5"
+            )
         )
+    )
 )
 
 @REM generate path and set output variable value
+set BASE_PATH=C:%DS%%PROG_ARCH%%DS%Microsoft Visual Studio%DS%
 set vcvars_path=%BASE_PATH%%YEAR%%DS%%EDITION%%DS%VC%DS%Auxiliary%DS%Build%DS%vcvars%PLATFORM%.bat
 set "%~1=%vcvars_path%"
 
@@ -39,6 +43,10 @@ REM diagnostic code, to enable: define DEBUG with set debug=foo
 @REM set output variable
 if NOT "%DEBUG%"=="" (
     call :print_debug_info
+) else (
+    if NOT "%PRINT_SEARCH_PATH%"=="" (
+        call :print_search_path
+    )
 )
 
 @REM return 0 if exists, 1 if not
@@ -61,4 +69,8 @@ exit /b 2
     echo   EDITION                  = %EDITION%
     echo   PLATFORM                 = %PLATFORM%
     echo result: %vcvars_path%
+    exit /b 0
+
+:print_search_path
+    echo Searching "%vcvars_path%"
     exit /b 0

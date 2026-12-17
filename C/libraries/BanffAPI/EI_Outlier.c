@@ -29,7 +29,7 @@ static double CalculatePercentile (double * Variables, int Count, double Percent
 static EIT_RETURNCODE CalculateDeviationMAD (double Current[], int Count, double * Deviation);
 static EIT_RETURNCODE CalculateDeviationSTD (double Current[], int Count, double * Deviation);
 static void CDCalculateBoundaries (CDT_CURRENTDATA * CD,
-	double MEI, double MII, double MinimumDistanceMultiplier,
+	double MEI, double MII, double MinimumDistanceMultiplier, int LowerP, int UpperP,
 	double * LeftODIBoundary, double * LeftODEBoundary, double * RightODEBoundary, double * RightODIBoundary,
 	T_OUTSUMINFO * OutSumData);
 static EIT_RETURNCODE CDReadData (CDT_CURRENTDATA * CD, EIT_CDREADCALLBACK ReadFunction);
@@ -43,7 +43,7 @@ static double Effect (double Current, double Previous, double MedianRatio, doubl
 static double HBBoundary (EIT_OUTLIER_SIDE Side, double Median, double Quartile,
 	double ImputationMultiplier, double MinimumDistanceMultiplier);
 static void HTCalculateBoundaries (HTT_HISTORICALTREND * HT,
-	double MEI, double MII, double MinimumDistanceMultiplier, double Exponent,
+	double MEI, double MII, double MinimumDistanceMultiplier, double Exponent, int LowerP, int UpperP,
 	double * LeftODIBoundary, double * LeftODEBoundary, double * RightODEBoundary, double * RightODIBoundary,
 	T_OUTSUMINFO * OutSumData);
 static EIT_RETURNCODE HTReadData (HTT_HISTORICALTREND * HT, EIT_HTREADCALLBACK ReadFunction);
@@ -73,6 +73,8 @@ EIT_RETURNCODE EI_CDOutlier (
 	double MII,
 	double MinimumDistanceMultiplier,
 	int MinObs,
+	int LowerP,
+	int UpperP,
 	EIT_BOOLEAN IsWeighted)
 {
 	CDT_CURRENTDATA * CD;
@@ -117,7 +119,7 @@ EIT_RETURNCODE EI_CDOutlier (
 	}
 
 	/* OutSumData will retain the Q1, M, and Q3 values */
-	CDCalculateBoundaries (CD, MEI, MII, MinimumDistanceMultiplier,
+	CDCalculateBoundaries (CD, MEI, MII, MinimumDistanceMultiplier, LowerP, UpperP,
 		&LeftODIBoundary, &LeftODEBoundary, &RightODEBoundary, &RightODIBoundary, OutSumData);
 
 	/* Initialize count of NFT(I|E) for OutSummary dataset */
@@ -174,6 +176,8 @@ EIT_RETURNCODE EI_HTOutlier (
 	double MinimumDistanceMultiplier,
 	int MinObs,
 	double Exponent,
+	int LowerP,
+	int UpperP,
 	EIT_BOOLEAN IsWeighted)
 {
 	HTT_HISTORICALTREND * HT;
@@ -218,7 +222,7 @@ EIT_RETURNCODE EI_HTOutlier (
 	}
 
 	/* OutSumData will retain the Q1, M, and Q3 values */
-	HTCalculateBoundaries (HT, MEI, MII, MinimumDistanceMultiplier, Exponent,
+	HTCalculateBoundaries (HT, MEI, MII, MinimumDistanceMultiplier, Exponent, LowerP, UpperP,
 		&LeftODIBoundary, &LeftODEBoundary, &RightODEBoundary, &RightODIBoundary, OutSumData);
 
 	/* Initialize count of NFT(I|E) for OutSummary dataset */
@@ -892,7 +896,7 @@ static EIT_RETURNCODE CalculateDeviationMAD (
 	v = STC_AllocateMemory (Count * sizeof *v);
 	if (v == NULL) return EIE_FAIL;
 
-	Median = CalculatePercentile (Current, Count, 50.0);
+	Median = CalculatePercentile (Current, Count, EIM_OUTLIER_DEFAULT_MEDIAN);
 
 	for (i = 0; i < Count; i++) {
 		v[i] = Current[i] - Median;
@@ -910,7 +914,7 @@ static EIT_RETURNCODE CalculateDeviationMAD (
 	//}
 	//EI_AddMessage ("", EIE_MESSAGESEVERITY_EMPTY, "");
 
-	*Deviation = 1.4826*CalculatePercentile (v, Count, 50.0);
+	*Deviation = 1.4826*CalculatePercentile (v, Count, EIM_OUTLIER_DEFAULT_MEDIAN);
 
 	STC_FreeMemory (v);
 
@@ -962,6 +966,8 @@ static void CDCalculateBoundaries (
 	double MEI,
 	double MII,
 	double MinimumDistanceMultiplier,
+	int LowerP,
+	int UpperP,
 	double * LeftODIBoundary,
 	double * LeftODEBoundary,
 	double * RightODEBoundary,
@@ -977,20 +983,20 @@ static void CDCalculateBoundaries (
 	CD_Sort (CD);
 	//CD_Print (CD);
 
-	FirstQuartile = CalculatePercentile (CD->Current, CD->NumberEntries, 25);
-	Median = CalculatePercentile (CD->Current, CD->NumberEntries, 50);
-	ThirdQuartile = CalculatePercentile (CD->Current, CD->NumberEntries, 75);
+	FirstQuartile = CalculatePercentile (CD->Current, CD->NumberEntries, LowerP);
+	Median = CalculatePercentile (CD->Current, CD->NumberEntries, EIM_OUTLIER_DEFAULT_MEDIAN);
+	ThirdQuartile = CalculatePercentile (CD->Current, CD->NumberEntries, UpperP);
 
 	/* retain these values for use on OutSummary dataset */
 	OutSumData->Q1 = FirstQuartile;
 	OutSumData->M = Median;
 	OutSumData->Q3 = ThirdQuartile;
 
-	EI_AddMessage ("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION,
-		"%s %.5f\n%s %.5f\n%s %.5f\n",
-		M10019, FirstQuartile,
-		M10020, Median,
-		M10021, ThirdQuartile);
+	EI_AddMessage("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION,
+		"%s%d : %.5f\n%s%d : %.5f\n%s%d : %.5f\n",
+		M10019, LowerP, FirstQuartile,
+		M10019, EIM_OUTLIER_DEFAULT_MEDIAN, Median,
+		M10019, UpperP, ThirdQuartile);
 
 	if (EIM_DBL_EQ (Median, 0.0))
 		EI_AddMessage ("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION, M10022 "\n");
@@ -1146,6 +1152,8 @@ static void HTCalculateBoundaries (
 	double MII,
 	double MinimumDistanceMultiplier,
 	double Exponent,
+	int LowerP,
+	int UpperP,
 	double * LeftODIBoundary,
 	double * LeftODEBoundary,
 	double * RightODEBoundary,
@@ -1161,7 +1169,7 @@ static void HTCalculateBoundaries (
 	HT_SortRatio (HT);
 	//HT_Print (HT);
 
-	Median = CalculatePercentile (HT->Ratio, HT->NumberEntries, 50);
+	Median = CalculatePercentile (HT->Ratio, HT->NumberEntries, EIM_OUTLIER_DEFAULT_MEDIAN);
 	EI_AddMessage ("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION, M10023 "\n", Median);
 
 	for (i = 0; i < HT->NumberEntries; i++) {
@@ -1172,20 +1180,20 @@ static void HTCalculateBoundaries (
 	HT_SortEffect (HT);
 	//HT_Print (HT);
 
-	FirstQuartile = CalculatePercentile (HT->Effect, HT->NumberEntries, 25);
-	Median  = CalculatePercentile (HT->Effect, HT->NumberEntries, 50);
-	ThirdQuartile = CalculatePercentile (HT->Effect, HT->NumberEntries, 75);
+	FirstQuartile = CalculatePercentile (HT->Effect, HT->NumberEntries, LowerP);
+	Median  = CalculatePercentile (HT->Effect, HT->NumberEntries, EIM_OUTLIER_DEFAULT_MEDIAN);
+	ThirdQuartile = CalculatePercentile (HT->Effect, HT->NumberEntries, UpperP);
 
 	/* retain these values for use on OutSummary dataset */
 	OutSumData->Q1 = FirstQuartile;
 	OutSumData->M = Median;
 	OutSumData->Q3 = ThirdQuartile;
 
-	EI_AddMessage ("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION,
-		"%s %.5f\n%s %.5f\n%s %.5f\n",
-		M10019, FirstQuartile,
-		M10020, Median,
-		M10021, ThirdQuartile);
+	EI_AddMessage("EI_Outlier", EIE_MESSAGESEVERITY_INFORMATION,
+		"%s%d : %.5f\n%s%d : %.5f\n%s%d : %.5f\n",
+		M10019, LowerP, FirstQuartile,
+		M10019, EIM_OUTLIER_DEFAULT_MEDIAN, Median,
+		M10019, UpperP, ThirdQuartile);
 
 
 	if (EIM_DBL_EQ (Median, 0.0))

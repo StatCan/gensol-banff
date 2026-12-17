@@ -12,6 +12,12 @@
 #define EIM_OUTLIER_MINIMUM_MINOBS_HB (3) //Hidiroglou-Berthelot
 #define EIM_OUTLIER_MINIMUM_MINOBS_SIGMAGAP (5)
 
+#define EIM_OUTLIER_DEFAULT_LOWERP (25)
+#define EIM_OUTLIER_DEFAULT_UPPERP (75)
+#define EIM_OUTLIER_MINIMUM_LOWERP (1)
+#define EIM_OUTLIER_MAXIMUM_UPPERP (99)
+#define EIM_OUTLIER_DEFAULT_MEDIAN (50)
+
 //typedef  char       *ptr; /* from uwproc.h */
 /* Structure to hold info for OutSummary dataset.*/
 typedef struct {
@@ -143,6 +149,11 @@ CLASS_DECLSPEC EIT_RETURNCODE EI_CDOutlier (
 
         MinObs (Entrée). */
     int MinObs,
+        /* Lower Percentile and Upper Percentile. (In).
+
+        Percentile inférieur et percentile supérieur (Entrée). */
+    int LowerP,
+    int UpperP,
 	EIT_BOOLEAN IsWeighted
 );
 
@@ -187,6 +198,11 @@ CLASS_DECLSPEC EIT_RETURNCODE EI_HTOutlier (
 
         Exposant (Entrée). */
     double Exponent,
+        /* Lower Percentile and Upper Percentile. (In).
+
+        Percentile inférieur et percentile supérieur (Entrée). */
+    int LowerP,
+    int UpperP,
 	EIT_BOOLEAN IsWeighted
 );
 

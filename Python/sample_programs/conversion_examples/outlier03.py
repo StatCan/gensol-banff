@@ -46,7 +46,7 @@ outlierhist = outlierhist.sort_values(by=["Prov"])
 banff_call = banff.outlier(
     indata=outlierdata,
     indata_hist=outlierhist,
-    method="historic",
+    method="HB",
     mii=1.5,
     mei=1.3,
     mdm=0.05,

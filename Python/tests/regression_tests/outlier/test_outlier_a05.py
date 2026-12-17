@@ -10,7 +10,7 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a05_b(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a05_b(outlier_indata_02, outlier_indata_hist_01):
     """ID is not on indata
     """
     #### arrange
@@ -18,19 +18,18 @@ def test_outlier_a05_b(capfd, outlier_indata_02, outlier_indata_hist_01):
     outlier_indata_hist_01.rename(columns={"ident":"id"},inplace=True)
 
     #### act
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
         outlier_stats=True,
-        method="H",
+        method="HB",
         mii=3,
         mei=2,
         unit_id="ID",
         var="V1 V2",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ID' in list 'unit_id' (indata dataset) not found."
@@ -41,7 +40,7 @@ def test_outlier_a05_b(capfd, outlier_indata_02, outlier_indata_hist_01):
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a05_c(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a05_c(outlier_indata_02, outlier_indata_hist_01):
     """ident is not on indata_hist
     """
     #### arrange
@@ -49,19 +48,18 @@ def test_outlier_a05_c(capfd, outlier_indata_02, outlier_indata_hist_01):
     outlier_indata_hist_01.rename(columns={"ident":"id"},inplace=True)
 
     #### act
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
         outlier_stats=True,
-        method="S",
+        method="sg",
         beta_i=1.5,
         beta_e=0.5,
         unit_id="ident",
         var="V1 V2",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ident' in list 'unit_id' (indata_hist dataset) not found."
@@ -72,7 +70,7 @@ def test_outlier_a05_c(capfd, outlier_indata_02, outlier_indata_hist_01):
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_a05_d(capfd, outlier_indata_02, outlier_indata_hist_01):
+def test_outlier_a05_d(outlier_indata_02, outlier_indata_hist_01):
     """ID is not on indata
     """
     #### arrange
@@ -80,19 +78,18 @@ def test_outlier_a05_d(capfd, outlier_indata_02, outlier_indata_hist_01):
     outlier_indata_hist_01.rename(columns={"ident":"id"},inplace=True)
 
     #### act
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_02,
         indata_hist=outlier_indata_hist_01,
         outlier_stats=True,
-        method="S",
+        method="sg",
         beta_i=1.5,
         beta_e=0.5,
         unit_id="ID",
         var="V1 V2",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ID' in list 'unit_id' (indata dataset) not found."

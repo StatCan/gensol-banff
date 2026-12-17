@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 #disabled @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU06(capfd, JA_indata32, JA_instat33_b):
-    pytest_donorimp(
+def test_donorU06(JA_indata32, JA_instat33_b):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33_b,
@@ -21,11 +21,9 @@ def test_donorU06(capfd, JA_indata32, JA_instat33_b):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU06_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=3,
-        msg_list_sas="""WARNING: There were 3 observations dropped from indata data set because one/more edits variables or
+        msg_list_contains="""WARNING: There were 3 observations dropped from indata data set because one/more edits variables or
          one/more must_match variables outside the edits group are missing in indata data set and there
          is no corresponding FTI in instatus data set.
 

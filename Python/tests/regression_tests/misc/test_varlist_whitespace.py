@@ -4,62 +4,62 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_varlist_whitespace_a(capfd, massimpu_indata_04, massimpu_outdonormap_01):
+def test_varlist_whitespace_a(massimpu_indata_04, massimpu_outdonormap_01):
     """Nominal whitespace: 
     leading whitespace: none
     delimiting whitespace: single space
     trailing whitespace: none
     """
-    _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01,
+    _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01,
                         must_match="total staff")
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_varlist_whitespace_b(capfd, massimpu_indata_04, massimpu_outdonormap_01):
+def test_varlist_whitespace_b(massimpu_indata_04, massimpu_outdonormap_01):
     """Leading whitespace: 
     leading whitespace: multiple spaces
     delimiting whitespace: single space
     trailing whitespace: none
     """
-    _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01,
+    _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01,
                         must_match="   total staff")
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_varlist_whitespace_c(capfd, massimpu_indata_04, massimpu_outdonormap_01):
+def test_varlist_whitespace_c(massimpu_indata_04, massimpu_outdonormap_01):
     """multiple delimiting whitespace: 
     leading whitespace: none
     delimiting whitespace: multiple spaces
     trailing whitespace: none
     """
-    _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01,
+    _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01,
                         must_match="total   staff")
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_varlist_whitespace_d(capfd, massimpu_indata_04, massimpu_outdonormap_01):
+def test_varlist_whitespace_d(massimpu_indata_04, massimpu_outdonormap_01):
     """trailing whitespace: 
     leading whitespace: none
     delimiting whitespace: single space
     trailing whitespace: multiple spaces
     """
-    _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01,
+    _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01,
                         must_match="total staff  ")
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_varlist_whitespace_e(capfd, massimpu_indata_04, massimpu_outdonormap_01):
+def test_varlist_whitespace_e(massimpu_indata_04, massimpu_outdonormap_01):
     """terrible whitespace: 
     leading whitespace: multiple spaces
     delimiting whitespace: multiple spaces
     trailing whitespace: multiple spaces
     """
-    _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01,
+    _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01,
                         must_match="    total      staff                ")
 
-def test_varlist_whitespace_f(capfd, massimpu_indata_04):
+def test_varlist_whitespace_f(massimpu_indata_04):
     """only whitespace"""
-    banfftest.pytest_massimpu(
+    banfftest.massimpu(
         # Procedure Parameters
         indata=massimpu_indata_04,
         min_donors=2,
@@ -71,14 +71,13 @@ def test_varlist_whitespace_f(capfd, massimpu_indata_04):
         accept_negative=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: must_match specified without a variable list.",
     )
 
-def _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01, must_match):
+def _varlist_whitespace(massimpu_indata_04, massimpu_outdonormap_01, must_match):
     """Helper function for running calls differing only in `must_match` argument.  """
-    banfftest.pytest_massimpu(
+    banfftest.massimpu(
         # Procedure Parameters
         indata=massimpu_indata_04,
         min_donors=2,
@@ -90,7 +89,6 @@ def _varlist_whitespace(capfd, massimpu_indata_04, massimpu_outdonormap_01, must
         accept_negative=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: must_match = total staff",
         expected_outdonormap=massimpu_outdonormap_01

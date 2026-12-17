@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_f01_a(capfd, donorimp_indata_02):
+def test_donorimp_f01_a(donorimp_indata_02):
     """instatus is mandatory.  If it is omitted, DonorImp should not proceed.
     Error messages should be printed to the log file.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         # instatus=donorimp_instatus_02, # intentionally commented out
@@ -25,7 +25,6 @@ def test_donorimp_f01_a(capfd, donorimp_indata_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: instatus data set is mandatory"

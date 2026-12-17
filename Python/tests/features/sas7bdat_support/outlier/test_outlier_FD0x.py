@@ -5,11 +5,11 @@ import banff.testing as banfftest
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_outlier_FD0x_a(capfd):
-    banfftest.pytest_outlier(
+def test_outlier_FD0x_a():
+    banfftest.outlier(
         # Procedure Parameters
         indata="outlier_fd0x_a_indata.sas7bdat",
-        method="C",
+        method="HB",
         mii=6,
         mei=4,
         outlier_stats=True,
@@ -18,7 +18,6 @@ def test_outlier_FD0x_a(capfd):
         var="V1",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus="outlier_fd0x_a_outstatus.sas7bdat",
     )
@@ -27,11 +26,11 @@ def test_outlier_FD0x_a(capfd):
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_outlier_FD0x_b(capfd):
-    banfftest.pytest_outlier(
+def test_outlier_FD0x_b():
+    banfftest.outlier(
         # Procedure Parameters
         indata="outlier_fd0x_b_indata.sas7bdat",
-        method="s",
+        method="sg",
         beta_i=3.0,
         beta_e=1.5,
         outlier_stats=True,
@@ -40,7 +39,6 @@ def test_outlier_FD0x_b(capfd):
         var="V1",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus="outlier_fd0x_b_outstatus.sas7bdat",
     )
@@ -49,11 +47,11 @@ def test_outlier_FD0x_b(capfd):
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_outlier_FD0x_c(capfd):
-    banfftest.pytest_outlier(
+def test_outlier_FD0x_c():
+    banfftest.outlier(
         # Procedure Parameters
         indata="outlier_fd0x_c_indata.sas7bdat",
-        method="C",
+        method="HB",
         mii=6,
         mei=3,
         outlier_stats=True,
@@ -62,7 +60,6 @@ def test_outlier_FD0x_c(capfd):
         var="V2",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         expected_outstatus="outlier_fd0x_c_outstatus.sas7bdat",
@@ -72,11 +69,11 @@ def test_outlier_FD0x_c(capfd):
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_outlier_FD0x_d(capfd):
-    banfftest.pytest_outlier(
+def test_outlier_FD0x_d():
+    banfftest.outlier(
         # Procedure Parameters
         indata="outlier_fd0x_d_indata.sas7bdat",
-        method="s",
+        method="sg",
         beta_i=3.0,
         beta_e=1.0,
         start_centile=75,
@@ -86,7 +83,6 @@ def test_outlier_FD0x_d(capfd):
         var="V2",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         expected_outstatus="outlier_fd0x_d_outstatus.sas7bdat",
@@ -96,11 +92,11 @@ def test_outlier_FD0x_d(capfd):
 @pytest.mark.m_auto_pass
 @pytest.mark.m_sas_dataset
 @pytest.mark.m_needs_sas_data
-def test_outlier_FD0x_e(capfd):
-    banfftest.pytest_outlier(
+def test_outlier_FD0x_e():
+    banfftest.outlier(
         # Procedure Parameters
         indata="outlier_fd0x_e_indata.sas7bdat",
-        method="s",
+        method="sg",
         side="RIGHT",
         beta_i=3.0,
         beta_e=1.5,
@@ -111,7 +107,6 @@ def test_outlier_FD0x_e(capfd):
         var="V1",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus="outlier_fd0x_e_outstatus.sas7bdat",
     )
