@@ -1,9 +1,9 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donor_IT06(capfd, JA_indata22, JA_instat19):
+def test_donor_IT06(JA_indata22, JA_instat19):
     """When a proper subset of variables listed in `must_match` also appear in `edits`
         1) no error should occur
         2) the `must_match` variables NOT listed in `edits` should
@@ -15,7 +15,7 @@ def test_donor_IT06(capfd, JA_indata22, JA_instat19):
         `STAFF` should remain on the `must_match` list
         """
     
-    pytest_donorimp(
+    donorimp(
         # Banff Parameters
         indata=JA_indata22,
         instatus=JA_instat19,
@@ -32,7 +32,6 @@ def test_donor_IT06(capfd, JA_indata22, JA_instat19):
         ,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True
     )
 

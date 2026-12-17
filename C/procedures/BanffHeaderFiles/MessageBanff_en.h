@@ -142,17 +142,17 @@
 #define MsgMINOBSInvalidValue "Invalid value for " BPN_MIN_OBS " option. Value must be greater than or equal to %d."
 #define MsgMINOBSWarningValue "Value of " BPN_MIN_OBS " less than %d. The method works better with a minimum of %d observations."
 #define MsgInvalidExponent "The value must be greater than or equal to 0 and less than or equal to 1."
-#define MsgInvalidMethod "Expecting one of the following: CURRENT, HISTORIC, RATIO, SIGMAGAP."
+#define MsgInvalidMethod "Expecting 'HB' or 'SG'."
 #define MsgInvalidSigma "Expecting one of the following: STD, MAD."
 #define MsgInvalidSide "Expecting one of the following: LEFT, BOTH, RIGHT."
 #define MsgInvalidStartCentile "The value must be greater than or equal to %.0f and less than %.0f."
+#define MsgInvalidLUPercentile "The value of " BPN_LOWER_P " must be less than " BPN_UPPER_P ", 0 < " BPN_LOWER_P " < 50 and 50 < " BPN_UPPER_P " < 100."
 #define MsgMultipleStatements "Multiple %s statements. Only one is permitted."
 
+#define MsgLegacyMethod "The 'CURRENT', 'RATIO' and 'HISTORIC' methods have been merged into the 'HB' method and are no longer valid."
+#define MsgAbbreviationDeprecated "'S' and 'SIGMAGAP' have been removed, please use 'SG' instead."
 /* CU method */
-#define MsgHISTDataSetIgnored "%s data set is specified for CURRENT method. The data set will be ignored." /* HIST or AUX */
-#define MsgExponentIgnored "" BPN_EXPONENT " option is specified for CURRENT or SIGMAGAP method. The option will be ignored."
 #define MsgNoDefaultForVar "No numeric variable in " DSN_INDATA " data set to use as default list for " BPN_VAR " statement."
-#define MsgWithIgnored "" BPN_WITH " statement is specified for CURRENT method. The statement will be ignored."
 
 /* HT/Ratio method */
 #define MsgHTRatioMethodAcceptNegativeIgnored "" BPN_ACCEPT_NEGATIVE " should not be specified when historical trend method or ratio method is used. Zero and negative values will never be used for methodological reasons."

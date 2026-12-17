@@ -6,12 +6,12 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_159
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_massimpu_a03_a(capfd, massimpu_indata_03):
+def test_massimpu_a03_a(massimpu_indata_03):
     """Only one key variable is allowed.  If a composite key is specified, MassImp should not proceed.  
     Error messages should be printed to the log file.
     """
 
-    banfftest.pytest_massimpu(
+    banfftest.massimpu(
         # Procedure Parameters
         indata=massimpu_indata_03,
         min_donors=2,
@@ -21,7 +21,6 @@ def test_massimpu_a03_a(capfd, massimpu_indata_03):
         must_match="total staff",
         
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: List 'unit_id' accepts at most 1 character variable."

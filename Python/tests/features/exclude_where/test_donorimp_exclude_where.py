@@ -9,13 +9,13 @@ import pytest
 import pyarrow as pa
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_a(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_a(indata, donorstat, expected_stats_with_exclude):
     """Run user guide example 1 as-is, validate expected header and statistics"""
 
     # we added a new column, "TOEXCL" to the indata dataframe 
     indata["TOEXCL"] = indata.apply(add_exclude, axis=1)
 
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata,
         instatus=donorstat,
         unit_id="IDENT", 
@@ -35,7 +35,6 @@ def test_donorimp_exclude_where_indata_a(capfd, indata, donorstat, expected_stat
         by="prov",
         #exclude_where_indata="total < 0",
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact=[
             "NOTE: data_excl_var = TOEXCL",
@@ -45,11 +44,11 @@ def test_donorimp_exclude_where_indata_a(capfd, indata, donorstat, expected_stat
     )
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_b(capfd, indata, donorstat, expected_stats_without_exclude):
+def test_donorimp_exclude_where_indata_b(indata, donorstat, expected_stats_without_exclude):
     """Run user guide example 1 without an exclusion variable, validate
      that header and statistics differ
      """
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata,
         instatus=donorstat,
         unit_id="IDENT", 
@@ -68,19 +67,18 @@ def test_donorimp_exclude_where_indata_b(capfd, indata, donorstat, expected_stat
         by="prov",
         #exclude_where_indata="total < 0",
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact="NOTE: data_excl_var not specified",
         msg_list_contains=expected_stats_without_exclude
     )
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_c(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_c(indata, donorstat, expected_stats_with_exclude):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - pandas dataframe for input
         validate expected header, that stats match original stats
     """
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata,
         instatus=donorstat,
         unit_id="IDENT", 
@@ -99,7 +97,6 @@ def test_donorimp_exclude_where_indata_c(capfd, indata, donorstat, expected_stat
         by="prov",
         exclude_where_indata="total > 1000",
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact=[
             "NOTE: There were 1 observations dropped from indata data set because they are potential donors but _exclude value is 'E' for these observations.",
@@ -109,12 +106,12 @@ def test_donorimp_exclude_where_indata_c(capfd, indata, donorstat, expected_stat
     )
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_d(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_d(indata, donorstat, expected_stats_with_exclude):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - pyarrow table for input
         validate expected header, that stats match original stats
     """
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=pa.Table.from_pandas(indata),
         instatus=donorstat,
         unit_id="IDENT", 
@@ -133,7 +130,6 @@ def test_donorimp_exclude_where_indata_d(capfd, indata, donorstat, expected_stat
         by="prov",
         exclude_where_indata="total > 1000",
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact=[
             "NOTE: There were 1 observations dropped from indata data set because they are potential donors but _exclude value is 'E' for these observations.",
@@ -143,12 +139,12 @@ def test_donorimp_exclude_where_indata_d(capfd, indata, donorstat, expected_stat
     )
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_e(capfd, indata_with_exclude, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_e(indata_with_exclude, donorstat, expected_stats_with_exclude):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - default name ('_exclude') already exists, should add random suffix
         validate expected header, that stats match original stats
     """
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata_with_exclude,
         instatus=donorstat,
         unit_id="IDENT", 
@@ -167,7 +163,6 @@ def test_donorimp_exclude_where_indata_e(capfd, indata_with_exclude, donorstat, 
         by="prov",
         exclude_where_indata="total > 1000",
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact=[
             "NOTE: There were 1 observations dropped from indata data set because they are potential donors but _exclude_",
@@ -178,7 +173,7 @@ def test_donorimp_exclude_where_indata_e(capfd, indata_with_exclude, donorstat, 
     )
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_f(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_f(indata, donorstat, expected_stats_with_exclude):
     """Run user guide example 1 as-is, validate expected header and statistics
     
     Passing empty string for `exclude_where...` should be ignored
@@ -187,7 +182,7 @@ def test_donorimp_exclude_where_indata_f(capfd, indata, donorstat, expected_stat
     # we added a new column, "TOEXCL" to the indata dataframe 
     indata["TOEXCL"] = indata.apply(add_exclude, axis=1)
 
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata,
         instatus=donorstat,
         unit_id="IDENT", 
@@ -208,9 +203,7 @@ def test_donorimp_exclude_where_indata_f(capfd, indata, donorstat, expected_stat
         exclude_where_indata=" ",
 
         trace=True,  # verbose logging
-        capture=True,  # so pytest can capture python logging statements
 
-        pytest_capture=capfd,
         expected_warning_count=1,
         msg_list_contains_exact=[
             "Ignoring option `exclude_where_indata=",
@@ -220,7 +213,7 @@ def test_donorimp_exclude_where_indata_f(capfd, indata, donorstat, expected_stat
         msg_list_contains=expected_stats_with_exclude,
     )
 
-def test_donorimp_exclude_where_indata_g(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_g(indata, donorstat, expected_stats_with_exclude):
     """it is prohibited to specify a non-empty `exclude_where_indata` and `data_excl_var` together
     """
 
@@ -228,7 +221,7 @@ def test_donorimp_exclude_where_indata_g(capfd, indata, donorstat, expected_stat
     indata["TOEXCL"] = indata.apply(add_exclude, axis=1)
 
     try:
-        banff_call= banfftest.pytest_donorimp(
+        banff_call= banfftest.donorimp(
             indata=indata,
             instatus=donorstat,
             unit_id="IDENT", 
@@ -248,7 +241,6 @@ def test_donorimp_exclude_where_indata_g(capfd, indata, donorstat, expected_stat
             by="prov",
             exclude_where_indata="total > 1000",
 
-            pytest_capture=capfd,
         )
     except ValueError as e:
         assert e.args[0] == 'options `data_excl_var` and `exclude_where_indata` cannot be specified together'
@@ -256,10 +248,10 @@ def test_donorimp_exclude_where_indata_g(capfd, indata, donorstat, expected_stat
         raise AssertionError("Did not receive expected exception, `ValueError`")
 
 @pytest.mark.m_auto_pass
-def test_donorimp_exclude_where_indata_h(capfd, indata, donorstat, expected_stats_with_exclude):
+def test_donorimp_exclude_where_indata_h(indata, donorstat, expected_stats_with_exclude):
     """Run user guide example 1  passing a `exclude_where_indata` with disallowed ';' character"""
     try:
-        banff_call= banfftest.pytest_donorimp(
+        banff_call= banfftest.donorimp(
             indata=indata,
             instatus=donorstat,
             unit_id="IDENT", 
@@ -278,7 +270,6 @@ def test_donorimp_exclude_where_indata_h(capfd, indata, donorstat, expected_stat
             by="prov",
             exclude_where_indata="total > 1000;",
 
-            pytest_capture=capfd,
             expected_warning_count=1,
             msg_list_contains_exact=[
                 "NOTE: There were 1 observations dropped from indata data set because they are potential donors but _exclude value is 'E' for these observations.",

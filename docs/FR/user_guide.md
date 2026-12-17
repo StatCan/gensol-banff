@@ -13,6 +13,8 @@ Lorsque les procédures Banff sont exécutées séquentiellement dans le cadre d
 
 Le guide de l'utilisateur de Banff utilise souvent la terminologie qui provient du [**Modèle générique de vérification statistique des données** (MGVSD)](https://statswiki.unece.org/spaces/sde/pages/117771706/GSDEM). L'utilisateur est encouragé à se référer au MGVDS pour la terminologie commune relative aux concepts de VDS.
 
+Le package Banff a été écrit et testé pour prendre en charge les versions 3.10, 3.11, 3.12 et 3.13 de Python.
+
 # Table des matières
 
 - [Méthodologie](#méthodologie)
@@ -448,6 +450,7 @@ Pour les données d'entrée et de sortie, l'utilisateur peut spécifier des obje
 | Table PyArrow         | Objet   | `"pyarrow"`, `"table"`, `"pyarrow table"`  | Format recommandé pour les objets en mémoire.                 | 
 | Structure de données Pandas      | Objet   | `"pandas"`, `"dataframe"`, `"pandas dataframe"` |                                                           |
 | Apache Parquet        | Fichier | `.parquet`, `.parq`                             | Utilisation minimale de la mémoire vive, bonne performance pour les données de grande taille.    |
+| Apache Arrow IPC      | File   | `.arrow`                                        | Utilisation minimale de la mémoire vive, bonne performance pour les données de grande taille.      |
 | Apache Feather       | Fichier | `.feather`                                      | Utilisation minimale de la mémoire vive, bonne performance pour les données de grande taille.      |
 | Ensemble de données SAS | Fichier | `.sas7bdat`                                     | Données d'entrée seulement, et à fins de test uniquement; n'est pas recommandé en production. |
 | Valeur séparée par virgule | Fichier | `.csv`                                          | Pour des fins de test uniquement; n'est pas recommandé en production.  |
@@ -643,6 +646,6 @@ Les formats utilisés dans les données d'entrée et de sortie affecteront la pe
 
 Lorsque la mémoire vive disponible n'est pas suffisante (en raison d'une petite taille de la mémoire vive ou des données de grande taille), les données doivent être stockées sur disque. Le format du fichier sélectionné affectera la performance. Les formats de fichier Apache Parquet (`.parquet`) et Apache Feather (`.feather`) offrent actuellement les meilleures performances lors de l'utilisation de fichiers pour les données d'entrée ou de sortie.
 
-Feather devrait utiliser la plus petite quantité de mémoire vive, ce qui le rend idéal pour les données de grande taille ou les environnements d'exécution avec peu de mémoire vive; c'est le format recommandé pour les fichiers temporaires. Parquet est généralement le format de fichier le plus petit en taille, ce qui ne l'empêche pas d'offrir des performances de lecture et d'écriture impressionnantes dans les environnements multiprocesseurs et une utilisation raisonnablement minimale de la mémoire vive; il est recommandé pour le stockage de données à moyen et long terme.  
+Feather/Arrow IPC devrait utiliser la plus petite quantité de mémoire vive, ce qui le rend idéal pour les données de grande taille ou les environnements d'exécution avec peu de mémoire vive; c'est le format recommandé pour les fichiers temporaires. Parquet est généralement le format de fichier le plus petit en taille, ce qui ne l'empêche pas d'offrir des performances de lecture et d'écriture impressionnantes dans les environnements multiprocesseurs et une utilisation raisonnablement minimale de la mémoire vive; il est recommandé pour le stockage de données à moyen et long terme.  
 
-L'utilisation du format SAS pour les données d'entrée de grande taille peut entraîner une dégradation de la performance, notamment dans les environnements disposant de peu de mémoire vive. Ce format n'est recommandé que pour les petits ensembles de données (quelques centaines de Mo et moins). L'utilisation du format SAS est généralement déconseillée, au profit des formats Apache Arrow (*parquet* et *feather*) qui sont recommandés.  
+L'utilisation du format SAS pour les données d'entrée de grande taille peut entraîner une dégradation de la performance, notamment dans les environnements disposant de peu de mémoire vive. Ce format n'est recommandé que pour les petits ensembles de données (quelques centaines de Mo et moins). L'utilisation du format SAS est généralement déconseillée, au profit des formats Apache Arrow (*parquet*, *arrow IPC*, et *feather*) qui sont recommandés.  

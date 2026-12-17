@@ -3,7 +3,7 @@ import banff.testing
 import locale
 
 @pytest.mark.m_auto_pass
-def test_numeric_locale(capfd, ug_errorloc_ex02_indata):
+def test_numeric_locale(ug_errorloc_ex02_indata):
     """Some non-English locales cause C code to misinterpret numeric strings.  
     For example C function `strtod()` converts '1.2' to 1.2 when the locale is English
     but expects results in 1 if French because that locale uses commas instead of periods as
@@ -45,13 +45,12 @@ def test_numeric_locale(capfd, ug_errorloc_ex02_indata):
         pre_proc_locale = locale.setlocale(locale.LC_NUMERIC)
         print(f"LC_NUMERIC locale set to: {pre_proc_locale}")
 
-        banff.testing.pytest_errorloc(
+        banff.testing.errorloc(
             indata=ug_errorloc_ex02_indata,
             edits="X+Y>=6.0; X<=4; Y<=5;",  # of key importance is the '0.6'
             unit_id="REC",
             rand_num_var="randkey",
 
-            pytest_capture=capfd,
             expected_error_count=0,
             rc_should_be_zero=True,
         )

@@ -5,10 +5,10 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_l01_a(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_l01_a(donorimp_indata_08, donorimp_instatus_02):
     """with `data_excl_var`"""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -25,7 +25,6 @@ def test_donorimp_l01_a(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         msg_list_contains_exact="WARNING: There are not enough donors in the group processed. No imputation will be done.",
@@ -36,10 +35,10 @@ def test_donorimp_l01_a(capfd, donorimp_indata_08, donorimp_instatus_02):
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_l01_b(capfd, donorimp_indata_08, donorimp_instatus_02):
+def test_donorimp_l01_b(donorimp_indata_08, donorimp_instatus_02):
     """without `data_excl_var`"""
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -56,7 +55,6 @@ def test_donorimp_l01_b(capfd, donorimp_indata_08, donorimp_instatus_02):
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains=["Number of donors ..................................:      30      96.77%",
                            "Number of recipients ..............................:       1       3.23%",

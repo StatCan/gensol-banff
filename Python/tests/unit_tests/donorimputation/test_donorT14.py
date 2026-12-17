@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorT14(capfd, indata_DonorT14, instatus_DonorT14, expected_outdonormap_06):
-    pytest_donorimp(
+def test_donorT14(indata_DonorT14, instatus_DonorT14, expected_outdonormap_06):
+    donorimp(
         # Banff Parameters
         indata=indata_DonorT14,
         instatus=instatus_DonorT14,
@@ -24,11 +24,9 @@ def test_donorT14(capfd, indata_DonorT14, instatus_DonorT14, expected_outdonorma
 
         # Unit Test Parameters
         expected_outdonormap=expected_outdonormap_06,
-        sas_log_name="donorT14_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
-        msg_list_sas=[
+        msg_list_contains=[
             """WARNING: There were 3 observations dropped from indata data set because one/more edits 
                 variables or one/more must_match variables outside the edits group are missing in 
                 indata data set and there is no corresponding FTI in instatus data set.""",

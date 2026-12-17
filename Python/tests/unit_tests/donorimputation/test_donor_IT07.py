@@ -1,13 +1,13 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donor_IT07(capfd, JA_indata22, JA_instat19):
+def test_donor_IT07(JA_indata22, JA_instat19):
     """When a non-mandatory varlist is specified as an empty string, a specific message should address that situation
         """
     
-    pytest_donorimp(
+    donorimp(
         # Banff Parameters
         indata=JA_indata22,
         instatus=JA_instat19,
@@ -25,7 +25,6 @@ def test_donor_IT07(capfd, JA_indata22, JA_instat19):
         #,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: must_match specified without a variable list."
     )

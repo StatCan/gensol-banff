@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_q01_a(capfd, donorimp_indata_02, donorimp_instatus_10, donorimp_outstatus_01, donorimp_outmatching_fields_01):
+def test_donorimp_q01_a(donorimp_indata_02, donorimp_instatus_10, donorimp_outstatus_01, donorimp_outmatching_fields_01):
     """When MATCHFIELDSTAT is specified, the matching fields should be 
     added to the output status data set with statuses MFS, MFU, or MFB. 
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_10,
@@ -25,7 +25,6 @@ def test_donorimp_q01_a(capfd, donorimp_indata_02, donorimp_instatus_10, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=donorimp_outstatus_01,
         expected_outmatching_fields=donorimp_outmatching_fields_01,

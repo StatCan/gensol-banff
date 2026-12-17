@@ -5,6 +5,7 @@ Implement bilingual message support via `gettext`.
 import gettext
 import importlib.resources
 import locale
+import os
 from enum import Enum
 from pathlib import Path
 from warnings import warn
@@ -99,11 +100,25 @@ def custom_gettext(a: str) -> str: # aka _(a):
     """
     return translation_instances[get_language()].gettext(a)
 
+def _match_language_string(lang_str: str | None) -> SupportedLanguage:
+    """Normalize language string and match it against SupportedLanguage."""
+    if not lang_str:
+        return SupportedLanguage.UNKNOWN
+
+    # Normalize 'en_US' -> 'en', 'English_United States' -> 'english'
+    normalized = lang_str.lower().split("_")[0]
+
+    for sl in SupportedLanguage:
+        if normalized in sl.value:
+            return sl
+
+    return SupportedLanguage.UNKNOWN
+
 def determine_language() -> SupportedLanguage:
     """Try to determine user's language and return corresponding `SupportedLanguage` member.
 
-    Calls `locale.getlocale()`, performs custom search on language portion of return value
-    for French and English language codes as observed in the wild (i.e., Windows AVD, Linux VM).
+    Extract language from `locale.getlocale()`, or if that fails, the "LANG" environment variable.
+    Match against supported language.
         Users can affect the outcome using `locale.setlocale()` prior to importing the package.
         For example, to use French run `locale.setlocale(locale.LC_CTYPE, "fr_CA")`
 
@@ -114,25 +129,22 @@ def determine_language() -> SupportedLanguage:
         [non RFC1766 language codes](https://github.com/python/cpython/issues/82986)
         - Around Python 3.8 on Windows, this function started returning codes
           like 'English_United States', instead of 'en_US'
-    about `locale.getdefaultlocale()`
-        [getdefaultlocale() deprecated](https://github.com/python/cpython/pull/31206)
-        - tempting to use since it returns rfc1755 codes seemingly in all versions
-        - not used because it's deprecated in Python 3.13
     """
     try:
         # get current language
         current_locale = locale.getlocale()[0] # like `'en_US'` or `'eNgLIsH_United States'`
-        current_language = current_locale.lower().split("_")[0] # like `'en'` or `'english'`
+        lang_match = _match_language_string(current_locale)
 
-        # return associated supported language
-        # search for supported language's with matching language value
-        for sl in SupportedLanguage:
-            if current_language in sl.value:
-                return sl
+        if lang_match != SupportedLanguage.UNKNOWN:
+            return lang_match
 
-        return SupportedLanguage.UNKNOWN  # noqa: TRY300
-    except IndexError:
-        return SupportedLanguage.UNKNOWN
+    except (IndexError, ValueError):
+        pass  # really, just try the next method
+
+    lang_env = os.environ.get("LANG")
+    lang_match = _match_language_string(lang_env)
+
+    return lang_match
 
 def get_language() -> SupportedLanguage:
     """Return the active language."""

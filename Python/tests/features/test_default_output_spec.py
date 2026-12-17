@@ -11,9 +11,9 @@ import pyarrow as pa
 import banff
 
 @pytest.mark.m_auto_pass
-def test_editstat_default_output_spec_a(capfd, editstat_indata):
+def test_editstat_default_output_spec_a(editstat_indata):
     """Check for correct default output type"""
-    banff_call = banfftest.pytest_editstat(
+    banff_call = banfftest.editstat(
         indata=editstat_indata,
         edits="""
             x1+1>=x2;
@@ -23,33 +23,34 @@ def test_editstat_default_output_spec_a(capfd, editstat_indata):
         """,
         by="Group",
 
-        pytest_capture=capfd,
     )
 
-    assert isinstance(banff_call.banff_call.outedit_status, pa.Table)
+    assert isinstance(banff_call.call.outedit_status, pa.Table)
 
 @pytest.mark.m_auto_pass
-def test_editstat_default_output_spec_b(capfd, editstat_indata):
-    """Try modifying default spec"""
-    banff.set_default_output_spec("pandas")
+def test_editstat_default_output_spec_b(editstat_indata):
+    """Try modifying default spec."""
+    orig = banff.get_default_output_spec()
+    try:
+        banff.set_default_output_spec("pandas")
 
-    banff_call = banfftest.pytest_editstat(
-        indata=editstat_indata,
-        edits="""
-            x1+1>=x2;
-            x1<=5;
-            x2>=x3;
-            x1+x2+x3<=9;
-        """,
-        by="Group",
+        banff_call = banfftest.editstat(
+            indata=editstat_indata,
+            edits="""
+                x1+1>=x2;
+                x1<=5;
+                x2>=x3;
+                x1+x2+x3<=9;
+            """,
+            by="Group",
 
-        pytest_capture=capfd,
-    )
-
-    assert isinstance(banff_call.banff_call.outedit_status, pd.DataFrame)
+        )
+    finally:
+        banff.set_default_output_spec(orig)
+    assert isinstance(banff_call.call.outedit_status, pd.DataFrame)
 
 @pytest.mark.m_auto_pass
-def test_editstat_default_output_spec_c(capfd, editstat_indata):
+def test_editstat_default_output_spec_c(editstat_indata):
     """Try setting to invalid specification"""
     try:
         banff.set_default_output_spec("fake spec")

@@ -10,10 +10,10 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_156
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_prorate_o02_a(capfd, prorate_indata_05, prorate_instatus_04):
+def test_prorate_o02_a(prorate_indata_05, prorate_instatus_04):
     """ the 'notsorted' option is NOT specified
     """
-    banfftest.pytest_prorate(
+    banfftest.prorate(
         # Procedure Parameters
         indata=prorate_indata_05,
         instatus=prorate_instatus_04,
@@ -28,7 +28,6 @@ def test_prorate_o02_a(capfd, prorate_indata_05, prorate_instatus_04):
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Data set indata is not sorted in ascending sequence. The current by group has prov = 2.000000 area = B and the next by group has prov = 2.000000 area = A."
@@ -37,8 +36,8 @@ def test_prorate_o02_a(capfd, prorate_indata_05, prorate_instatus_04):
 
 @pytest.mark.m_fail_as_is
 @pytest.mark.m_missing_feature # "notsorted" option for BY variables not implemented 
-def test_prorate_o02_b(capfd, prorate_indata_05, prorate_instatus_04):
-    banfftest.pytest_prorate(
+def test_prorate_o02_b(prorate_indata_05, prorate_instatus_04):
+    banfftest.prorate(
         # Procedure Parameters
         indata=prorate_indata_05,
         instatus=prorate_instatus_04,
@@ -52,7 +51,6 @@ def test_prorate_o02_b(capfd, prorate_indata_05, prorate_instatus_04):
         by="prov area notsorted",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_error_count=0
     )

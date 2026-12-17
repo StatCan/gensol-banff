@@ -8,14 +8,16 @@ Although these tests may be found alongside the Python source code for `banff`, 
 
 The `features` folder contains tests of features introduced in Banff version 3.  
 The `low_level` folder contains basic execution tests for each procedure.  These test the procedure build directly, without any testing of the Python package code.  
-The `ptest` folder contains files related to performance tests.  Some use synthetic data and others require sensitive data which is not included in the repository.  
 The `python_code` folder tests Python code only, not including any execution of C coded procedures.  
 The `regression_tests` folder contains procedure test cases written by methodologists to validate the correct operation of procedures.  
+
+- in subfolders named `it_tests`, developers have written additional tests which are based on the methodology tests
+
 The `unit_tests` folder contains old implementations (many need to be updated) of methodology test cases.  
 
 ## How to run tests
 
-The `run_pytest` batch script facilitates running tests and is implemented as []`run_pytest.cmd`](./run_pytest.cmd) for Windows and ['run_pytest.sh`](./run_pytest.sh) for Linux.  
+The `run_pytest` batch script facilitates running tests and is implemented as [`run_pytest.cmd`](./run_pytest.cmd) for Windows and [`run_pytest.sh`](./run_pytest.sh) for Linux.  
 
 - `run_pytest /auto_pass` runs all tests which are suitable for automated testing expected to pass.  This avoids running tests which are known to contain issues and skips any long running performance tests
 - `run_pytest /lf` runs all tests which failed during the last run

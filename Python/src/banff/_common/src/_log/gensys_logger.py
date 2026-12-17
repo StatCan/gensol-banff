@@ -14,11 +14,19 @@ class SpecialFormatter(logging.Formatter):
     """
 
     FORMATS = {logging.DEBUG :"%(asctime)s [%(levelname)-8s, %(name)s]:  %(message)s",
-               logging.INFO : "%(asctime)s [%(levelname)s]:  %(message)s"}
+        logging.INFO : "%(asctime)s [%(levelname)s]:  %(message)s"}
 
     def format(self, record):
-        # get log-level specific formatter, default to DEBUG formatter
-        log_fmt = self.FORMATS.get(record.levelno, self.FORMATS[logging.INFO])
+        """Return the correct format for the logger and level.
+
+        If logger is (or is a child of) `.module` logger and is at info level, just print the message.
+        Otherwise, return a formatter depending on the log level.
+        """
+        if ".module" in record.name and record.levelno == logging.INFO:
+            log_fmt = "%(message)s"
+        else:
+            # get log-level specific formatter, default to DEBUG formatter
+            log_fmt = self.FORMATS.get(record.levelno, self.FORMATS[logging.INFO])
         formatter = logging.Formatter(log_fmt)
         return formatter.format(record)
 
@@ -90,6 +98,31 @@ def init_proc_level(logger_name, parent_name=None, trace_level=logging.WARNING):
         parent_name = get_top_logger().name
     # create procedure level logger
     new_logger = logging.getLogger(parent_name + "." + logger_name)
+
+    # set level
+    if isinstance(trace_level, bool):
+        if(trace_level):    # if `trace_level==True`, set to DEBUG
+            new_logger.setLevel(logging.DEBUG)
+        else:   # if `trace_level==False`, set to default (WARNING)
+            new_logger.setLevel(logging.WARNING)
+    elif isinstance(trace_level, int):
+        new_logger.setLevel(trace_level)
+
+    return new_logger
+
+def init_module_level(logger_name, trace_level=logging.WARNING):
+    """Initialize module level logger.
+
+    The logger returned by this function should be used by "modules", which are
+    similar to procedures but have no C-code.
+    These loggers will all be child to the "*.module" logger, which receives special
+    treatment by the top logger's formatter.
+    """
+    parent_name = get_top_logger().name + ".module"
+    # create procedure level logger
+    new_logger = logging.getLogger(
+        name=parent_name + "." + logger_name,
+        )
 
     # set level
     if isinstance(trace_level, bool):

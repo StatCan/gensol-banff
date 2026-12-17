@@ -44,12 +44,12 @@ def donorimp_instatus_01():
     )
 
 @pytest.mark.m_pass_as_is
-def test_donorimp_a03_a(capfd, donorimp_indata_02, donorimp_instatus_01):
+def test_donorimp_a03_a(donorimp_indata_02, donorimp_instatus_01):
     """The key variable is mandatory. If not specified, DonorImp should not proceed.
     Error messages should be printed to the log file.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_01,
@@ -64,7 +64,6 @@ def test_donorimp_a03_a(capfd, donorimp_indata_02, donorimp_instatus_01):
         data_excl_var="toexcl",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: unit_id is mandatory."

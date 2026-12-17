@@ -6,16 +6,15 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_editstat_b03_a(capfd, editstat_indata_01):
+def test_editstat_b03_a(editstat_indata_01):
     """'x2*x3' apparently invalid'
     """
-    banfftest.pytest_editstat(
+    banfftest.editstat(
         # Procedure Parameters
         indata=editstat_indata_01,
         edits="x1+1>=x2; x1<=5; x2*x3>=1; x1+x2+x3<=9;",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=2,
         msg_list_contains_exact=[
@@ -26,16 +25,15 @@ def test_editstat_b03_a(capfd, editstat_indata_01):
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_editstat_b03_b(capfd, editstat_indata_01):
+def test_editstat_b03_b(editstat_indata_01):
     """'x2/x3' apparently invalid'
     """
-    banfftest.pytest_editstat(
+    banfftest.editstat(
         # Procedure Parameters
         indata=editstat_indata_01,
         edits="x1+1>=x2; x1<=5; x2/x3>=1; x1+x2+x3<=9;",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=2,
         msg_list_contains_exact=[

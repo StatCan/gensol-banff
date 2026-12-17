@@ -1,4 +1,4 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 #@pytest.mark.m_in_development
@@ -7,8 +7,8 @@ import pytest
 #   - compare outdonormap with control dataset
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass # complete enough to be valuable at this point
-def test_donorT09(capfd, JA_indata22, JA_instat19):
-    pytest_donorimp(
+def test_donorT09(JA_indata22, JA_instat19):
+    donorimp(
         # Banff Parameters
         indata=JA_indata22,
         instatus=JA_instat19,
@@ -25,8 +25,6 @@ def test_donorT09(capfd, JA_indata22, JA_instat19):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorT09_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=0
     )

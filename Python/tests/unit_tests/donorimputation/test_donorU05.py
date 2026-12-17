@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 #disabled @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU05(capfd, JA_indata32_exclude, JA_instat33):
-    pytest_donorimp(
+def test_donorU05(JA_indata32_exclude, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32_exclude,
         instatus=JA_instat33,
@@ -22,10 +22,8 @@ def test_donorU05(capfd, JA_indata32_exclude, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU05_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas="""NOTE: There were 1 observations dropped from indata data set because they are potential donors but EXCLUDE value is 'E'
+        msg_list_contains="""NOTE: There were 1 observations dropped from indata data set because they are potential donors but EXCLUDE value is 'E'
       for these observations.
 
 NOTE: DONORLIMIT = 9

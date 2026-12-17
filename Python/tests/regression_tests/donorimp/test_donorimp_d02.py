@@ -6,7 +6,7 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_156
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_d02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
+def test_donorimp_d02_a(donorimp_indata_02, donorimp_instatus_02):
     """If the NOTSORTED option in the BY statement is not used, then the observations 
     must be sorted by the BY variable(s).  If not, DonorImp should not proceed.  
     Error messages should be printed to the log.
@@ -14,7 +14,7 @@ def test_donorimp_d02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
     # change AREA column to break sort order
     donorimp_indata_02.at[1,'area'] = "A2"
     donorimp_indata_02.at[3,'area'] = "A1"
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
         outdata=None,
@@ -34,7 +34,6 @@ def test_donorimp_d02_a(capfd, donorimp_indata_02, donorimp_instatus_02):
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_warning_count=1,
         expected_error_count=1,

@@ -11,14 +11,14 @@ from io import StringIO
 import pytest
 
 @pytest.mark.m_auto_pass
-def test_donorimp_duplicate_output_a(capfd, indata, donorstat):
+def test_donorimp_duplicate_output_a(indata, donorstat):
     """Run user guide example 1 but specify same file path for multiple output datasets"""
 
     # we added a new column, "TOEXCL" to the indata dataframe 
     indata["TOEXCL"] = indata.apply(add_exclude, axis=1)
 
     try:
-        banff_call= banfftest.pytest_donorimp(
+        banff_call= banfftest.donorimp(
             indata=indata,
             instatus=donorstat,
             outdata="outfile.parquet",
@@ -39,7 +39,6 @@ def test_donorimp_duplicate_output_a(capfd, indata, donorstat):
             data_excl_var="TOEXCL",
             by="prov",
 
-            pytest_capture=capfd,
             expected_warning_count=1,
         )
     except Exception as e:

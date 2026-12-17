@@ -10,7 +10,7 @@ import pyarrow as pa
 import banff.exceptions
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_a(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_a(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 as-is, validate expected header and statistics"""
 
     # perform exclusions manually
@@ -20,7 +20,7 @@ def test_estimato_excl_where_a(capfd, currentdata, histdata, curstatus, histstat
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -33,7 +33,6 @@ def test_estimato_excl_where_a(capfd, currentdata, histdata, curstatus, histstat
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         msg_list_contains_exact=[
             "NOTE: data_excl_var = CURRDATAEXCL",
@@ -44,14 +43,14 @@ def test_estimato_excl_where_a(capfd, currentdata, histdata, curstatus, histstat
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_b(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, without_exclusions_log):
+def test_estimato_excl_where_b(currentdata, histdata, curstatus, histstatus, algorithm, estimator, without_exclusions_log):
     """Run user guide example 1 without an exclusion variable, validate
      that header and statistics differ
      """
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -64,7 +63,6 @@ def test_estimato_excl_where_b(capfd, currentdata, histdata, curstatus, histstat
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=3,
         msg_list_contains_exact=[
             "NOTE: data_excl_var not specified.",
@@ -74,7 +72,7 @@ def test_estimato_excl_where_b(capfd, currentdata, histdata, curstatus, histstat
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_c(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_c(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - pandas dataframe for input
         validate expected header, that stats match original stats
@@ -82,7 +80,7 @@ def test_estimato_excl_where_c(capfd, currentdata, histdata, curstatus, histstat
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -95,7 +93,6 @@ def test_estimato_excl_where_c(capfd, currentdata, histdata, curstatus, histstat
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         msg_list_contains_exact=[
             "NOTE: data_excl_var = _exclude",
@@ -105,7 +102,7 @@ def test_estimato_excl_where_c(capfd, currentdata, histdata, curstatus, histstat
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_d(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_d(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - pyarrow table for input
         validate expected header, that stats match original stats
@@ -113,7 +110,7 @@ def test_estimato_excl_where_d(capfd, currentdata, histdata, curstatus, histstat
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=pa.Table.from_pandas(currentdata),
         indata_hist=pa.Table.from_pandas(histdata),
         instatus=curstatus,
@@ -126,7 +123,6 @@ def test_estimato_excl_where_d(capfd, currentdata, histdata, curstatus, histstat
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         msg_list_contains_exact=[
             "NOTE: data_excl_var = _exclude",
@@ -136,7 +132,7 @@ def test_estimato_excl_where_d(capfd, currentdata, histdata, curstatus, histstat
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_e(capfd, currentdata_with_exclude, histdata_with_exclude, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_e(currentdata_with_exclude, histdata_with_exclude, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 using `exclude_where_indata` instead of original exclusion scheme
         - default name ('_exclude') already exists, should add random suffix
         validate expected header, that stats match original stats
@@ -144,7 +140,7 @@ def test_estimato_excl_where_e(capfd, currentdata_with_exclude, histdata_with_ex
     # sort datasets
     currentdata_with_exclude.sort_values(by=['prov', 'ident'], inplace=True)
     histdata_with_exclude.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata_with_exclude,
         indata_hist=histdata_with_exclude,
         instatus=curstatus,
@@ -157,7 +153,6 @@ def test_estimato_excl_where_e(capfd, currentdata_with_exclude, histdata_with_ex
         by="prov",
         unit_id="ident",
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         msg_list_contains_exact=[
             "NOTE: data_excl_var = _exclude_",
@@ -167,7 +162,7 @@ def test_estimato_excl_where_e(capfd, currentdata_with_exclude, histdata_with_ex
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_f(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_f(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 as-is, validate expected header and statistics
     
     Passing empty string for `exclude_where...` should be ignored"""
@@ -179,7 +174,7 @@ def test_estimato_excl_where_f(capfd, currentdata, histdata, curstatus, histstat
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -195,9 +190,7 @@ def test_estimato_excl_where_f(capfd, currentdata, histdata, curstatus, histstat
         exclude_where_indata_hist="",
 
         trace=True,  # verbose logging
-        capture=True,  # so pytest can capture python logging statements
 
-        pytest_capture=capfd,
         expected_warning_count=4,
         expected_error_count=None,  # don't count error messages
         msg_list_contains_exact=[
@@ -211,7 +204,7 @@ def test_estimato_excl_where_f(capfd, currentdata, histdata, curstatus, histstat
     )
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_g(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_g(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """it is prohibited to specify a non-empty `exclude_where_indata` and `data_excl_var` together
     """
 
@@ -223,7 +216,7 @@ def test_estimato_excl_where_g(capfd, currentdata, histdata, curstatus, histstat
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
     try:
-        banff_call= banfftest.pytest_estimato(
+        banff_call= banfftest.estimato(
             indata=currentdata,
             indata_hist=histdata,
             instatus=curstatus,
@@ -238,7 +231,6 @@ def test_estimato_excl_where_g(capfd, currentdata, histdata, curstatus, histstat
             exclude_where_indata="x>2000",
             exclude_where_indata_hist="",
 
-            pytest_capture=capfd,
             
         )
     except banff.exceptions.ProcedureValidationError as e:
@@ -247,7 +239,7 @@ def test_estimato_excl_where_g(capfd, currentdata, histdata, curstatus, histstat
         raise AssertionError("Did not receive expected exception, `ValueError`")
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_h(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_h(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """it is prohibited to specify a non-empty `exclude_where_indata_hist` and `hist_excl_var` together
     """
 
@@ -259,7 +251,7 @@ def test_estimato_excl_where_h(capfd, currentdata, histdata, curstatus, histstat
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
     try:
-        banff_call= banfftest.pytest_estimato(
+        banff_call= banfftest.estimato(
             indata=currentdata,
             indata_hist=histdata,
             instatus=curstatus,
@@ -273,7 +265,6 @@ def test_estimato_excl_where_h(capfd, currentdata, histdata, curstatus, histstat
             unit_id="ident",
             exclude_where_indata_hist="x>1000",
 
-            pytest_capture=capfd,
             
         )
     except banff.exceptions.ProcedureValidationError as e:
@@ -282,13 +273,13 @@ def test_estimato_excl_where_h(capfd, currentdata, histdata, curstatus, histstat
         raise AssertionError("Did not receive expected exception, `ValueError`")
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_i(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_i(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 passing a `exclude_where_indata` with disallowed ';' character"""
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
     try:
-        banff_call= banfftest.pytest_estimato(
+        banff_call= banfftest.estimato(
             indata=currentdata,
             indata_hist=histdata,
             instatus=curstatus,
@@ -301,7 +292,6 @@ def test_estimato_excl_where_i(capfd, currentdata, histdata, curstatus, histstat
             by="prov",
             unit_id="ident",
 
-            pytest_capture=capfd,
             expected_warning_count=4,
             msg_list_contains_exact=[
                 "NOTE: data_excl_var = _exclude",
@@ -315,13 +305,13 @@ def test_estimato_excl_where_i(capfd, currentdata, histdata, curstatus, histstat
         raise AssertionError("Procedure should have raised a ValueError")
 
 @pytest.mark.m_auto_pass
-def test_estimato_excl_where_j(capfd, currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
+def test_estimato_excl_where_j(currentdata, histdata, curstatus, histstatus, algorithm, estimator, expected_log):
     """Run user guide example 1 passing a `exclude_where_indata_hist` with disallowed ';' character"""
     # sort datasets
     currentdata.sort_values(by=['prov', 'ident'], inplace=True)
     histdata.sort_values(by=['prov', 'ident'], inplace=True)
     try:
-        banff_call= banfftest.pytest_estimato(
+        banff_call= banfftest.estimato(
             indata=currentdata,
             indata_hist=histdata,
             instatus=curstatus,
@@ -334,7 +324,6 @@ def test_estimato_excl_where_j(capfd, currentdata, histdata, curstatus, histstat
             by="prov",
             unit_id="ident",
 
-            pytest_capture=capfd,
             expected_warning_count=4,
             msg_list_contains_exact=[
                 "NOTE: data_excl_var = _exclude",

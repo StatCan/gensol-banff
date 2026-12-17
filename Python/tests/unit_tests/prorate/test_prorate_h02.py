@@ -1,10 +1,10 @@
 import pytest
-from banff.testing import pytest_prorate
+from banff.testing import prorate
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_h02_a(capfd, prorate_indata_04, prorate_instatus_02, prorate_outreject_01):
-    pytest_prorate(
+def test_prorate_h02_a(prorate_indata_04, prorate_instatus_02, prorate_outreject_01):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_04,
         instatus=prorate_instatus_02,
@@ -16,15 +16,14 @@ def test_prorate_h02_a(capfd, prorate_indata_04, prorate_instatus_02, prorate_ou
         unit_id="ident",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outreject=prorate_outreject_01
     )
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_prorate_h02_b(capfd, prorate_indata_04, prorate_instatus_02, prorate_outreject_02):
-    pytest_prorate(
+def test_prorate_h02_b(prorate_indata_04, prorate_instatus_02, prorate_outreject_02):
+    prorate(
         # Procedure Parameters
         indata=prorate_indata_04,
         instatus=prorate_instatus_02,
@@ -36,7 +35,6 @@ def test_prorate_h02_b(capfd, prorate_indata_04, prorate_instatus_02, prorate_ou
         unit_id="ident",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outreject=prorate_outreject_02
     )

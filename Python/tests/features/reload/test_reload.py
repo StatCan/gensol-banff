@@ -7,7 +7,7 @@ import pytest
 import banff.testing
 
 @pytest.mark.m_auto_pass
-def test_reload(capfd, indata, determstat):
+def test_reload(indata, determstat):
     """Run procedure call without enabling C debug output, assure no debug output produced, 
     then enable debug output, run again, check that debug output is produced"""
 
@@ -16,24 +16,22 @@ def test_reload(capfd, indata, determstat):
         "MEMORY USAGE:",
     ]
 
-    banff.testing.pytest_determin(
+    f=banff.testing.determin(
         indata=indata,
         instatus=determstat,
         edits="Q1 + Q2 + Q3 + Q4 - TOTAL = 0;",
         accept_negative=True,
         unit_id="ident",
         by="prov",
-
-        pytest_capture=capfd
     )
-    output_non_debug = capfd.readouterr()[0]  # clear captured contents
+    output_non_debug = f.captured_text  # clear captured contents
     for msg in expected_debug_outputs:
         assert msg not in output_non_debug, "debug output found in non-debug mode"
 
     try:
         # enable debug output
         banff.proc.BanffProcedure._reload_all_procs(debug=True)
-        banff.testing.pytest_determin(
+        banff.testing.determin(
             indata=indata,
             instatus=determstat,
             edits="Q1 + Q2 + Q3 + Q4 - TOTAL = 0;",
@@ -41,7 +39,6 @@ def test_reload(capfd, indata, determstat):
             unit_id="ident",
             by="prov",
 
-            pytest_capture=capfd,
             msg_list_contains_exact=expected_debug_outputs
         )
     finally:

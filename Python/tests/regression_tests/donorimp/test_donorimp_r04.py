@@ -4,10 +4,10 @@ import banff.testing as banfftest
 import pandas as pd
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_r04_a(capfd, donorimp_indata_08, donorimp_instatus_02, donorimp_outdonormap_04):
+def test_donorimp_r04_a(donorimp_indata_08, donorimp_instatus_02, donorimp_outdonormap_04):
     """To verify that the output is the same for the same value of seed.
     """
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_08,
         instatus=donorimp_instatus_02,
@@ -25,7 +25,6 @@ def test_donorimp_r04_a(capfd, donorimp_indata_08, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outdonormap=donorimp_outdonormap_04,
     )

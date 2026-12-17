@@ -3,11 +3,11 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_j05_a(capfd, donorimp_indata_02, donorimp_instatus_02, donorimp_outdonormap_02):
+def test_donorimp_j05_a(donorimp_indata_02, donorimp_instatus_02, donorimp_outdonormap_02):
     """To verify that if all edits are positivity edits then they are processed as usual.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_02,
@@ -24,7 +24,6 @@ def test_donorimp_j05_a(capfd, donorimp_indata_02, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outdonormap=donorimp_outdonormap_02
     )

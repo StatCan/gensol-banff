@@ -6,11 +6,11 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_d01_a(capfd, donorimp_indata_01, donorimp_instatus_02):
+def test_donorimp_d01_a(donorimp_indata_01, donorimp_instatus_02):
     """If the BY statement is present but the variable specified is not in the input data set, 
     DonorImp should not proceed.  Error messages should be printed to the log.
     """
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_01,
         instatus=donorimp_instatus_02,
         outdata=None,
@@ -29,7 +29,6 @@ def test_donorimp_d01_a(capfd, donorimp_indata_01, donorimp_instatus_02):
         by="ARE",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ARE' in list 'by' (indata dataset) not found."

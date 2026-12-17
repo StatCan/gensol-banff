@@ -53,7 +53,7 @@ For details on the content of output tables, please see the [Output Tables](../o
 | post_edits          | str          | List of edits a recipient must satisfy after imputation. |
 | min_donors          | int          | Minimum number of donors needed in a by-group to perform imputation. |
 | percent_donors      | float        | Minimum percentage of donors needed in a by-group to perform imputation. |
-| n                   | int          | Maximum number of donors to try for a given recipient. |
+| n                   | int          | Maximum number of donors to try for a given recipient. Mandatory. |
 | eligdon             | str          | Identify eligible donors as 'ANY' (include all potential donors) or 'ORIGINAL' (exclude records with imputed values). |
 | n_limit             | int          | Limit the number of times a donor can be used. |
 | random              | bool         | Randomly select donors for recipients without matching fields. |

@@ -5,13 +5,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_verifyed_b05_a(capfd):
-    banfftest.pytest_verifyed(
+def test_verifyed_b05_a():
+    banfftest.verifyed(
         edits="X >= Y; X - 2*Y <= 10; X + Y <= 20;",
         imply=10,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains=[
             """Implied edits found:
@@ -28,14 +27,13 @@ def test_verifyed_b05_a(capfd):
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_verifyed_b05_b(capfd):
-    banfftest.pytest_verifyed(
+def test_verifyed_b05_b():
+    banfftest.verifyed(
         edits="X >= Y; X - 2*Y <= 10; X + Y <= 20;",
         imply=10,
         accept_negative=True,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains=[
             """Implied edits found:

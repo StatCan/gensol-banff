@@ -1,7 +1,7 @@
 # import necessary Python packages
 import banff.testing as banfftest
 
-def test_estimato_UG01_a(capfd):
+def test_estimato_UG01_a():
     """Pytest helper functions should automatically drop `by` variables from SOME control datasets 
        before comparing with actual output.  
         - if SAS included BY variables but Python does not
@@ -10,7 +10,7 @@ def test_estimato_UG01_a(capfd):
        be dropped from the control dataset.  
        This test case will fail if there is any inconsistency with the listed `expected` datasets.  """
     # create Banff call which will succeed
-    banff_test= banfftest.pytest_estimato(
+    banff_test= banfftest.estimato(
         indata="donorimp_ug01_a_indata.sas7bdat",
         instatus="donorimp_ug01_a_instatus.sas7bdat",
         indata_hist="donorimp_ug01_a_indata_hist.sas7bdat",
@@ -23,7 +23,6 @@ def test_estimato_UG01_a(capfd):
         hist_excl_var="HISTDATAEXCL",
         by="prov",
         
-        pytest_capture=capfd,
         expected_warning_count=None, # ignore warning count
         expected_outstatus="donorimp_ug01_a_outstatus.sas7bdat", 
         expected_outdata="donorimp_ug01_a_outdata.sas7bdat",

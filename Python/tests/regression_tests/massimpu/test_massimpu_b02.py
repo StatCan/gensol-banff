@@ -6,12 +6,12 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_massimpu_b02_a(capfd, massimpu_indata_04):
+def test_massimpu_b02_a(massimpu_indata_04):
     """MustImpute variables should be numeric.  
     If character, MassImp should not proceed.  
     Error messages should be printed to the log file.
     """
-    banfftest.pytest_massimpu(
+    banfftest.massimpu(
         # Procedure Parameters
         indata=massimpu_indata_04,
         min_donors=2,
@@ -21,8 +21,6 @@ def test_massimpu_b02_a(capfd, massimpu_indata_04):
         must_match="total staff",
 
         # Unit Test Parameters
-        sas_log_name="massimpu_b02.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'Q1' in list 'must_impute' (indata dataset) must be numeric, but it is character."

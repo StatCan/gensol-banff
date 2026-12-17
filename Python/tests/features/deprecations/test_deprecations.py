@@ -10,7 +10,7 @@ import pytest
 import pyarrow as pa
 
 @pytest.mark.m_auto_pass
-def test_deprecation_donorimp_match_field_stat(capfd, indata, donorstat):
+def test_deprecation_donorimp_match_field_stat(indata, donorstat):
     """Run user guide example 1 providing now-deprecated `match_field_stat` option, 
     expect a `DeprecationWarning`"""
 

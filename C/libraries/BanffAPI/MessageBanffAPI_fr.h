@@ -15,9 +15,10 @@
 #define M10016 "L'estimateur %d ne satisfait pas PERCENTCRITERIA:   exigence %-4.1f valeur %-4.1f"
 #define M10017 "L'estimateur %d ne sera pas traité."
 #define M10018 "Nombre d'observations retenues pour l'identification des valeurs aberrantes: %ld."
-#define M10019 "Valeur du 25e centile :"
-#define M10020 "Valeur du 50e centile :"
-#define M10021 "Valeur du 75e centile :"
+#define M10019 "Valeur du centile P"
+//#define M10020 "Valeur du 25e centile:" //Deprecated with the addition of variable Outlier percentiles
+#define M10020 "Valeur du 50e centile:" //Deprecated with the addition of variable Outlier percentiles
+#define M10021 "Valeur du 75e centile:" //Deprecated with the addition of variable Outlier percentiles
 #define M10022 "MDM spécifié sera ignoré parce que la médiane vaut 0."
 #define M10023 "La médiane des ratios : %.5f"
 #define M10024 "MDM spécifié sera ignoré parce que la médiane des effets vaut 0."

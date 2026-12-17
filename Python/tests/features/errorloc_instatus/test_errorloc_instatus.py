@@ -12,10 +12,10 @@ import numpy as np # for referencing `np.float64`
 seed=3212024
 
 @pytest.mark.m_auto_pass
-def test_errorloc_instatus_a(capfd, indata, outstatus_no_instat):
+def test_errorloc_instatus_a(indata, outstatus_no_instat):
     """Call errorloc without an instatus dataset, validate output as expected"""
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=indata,
         edits="Var1+Var2+Var3=Total;",
@@ -25,16 +25,15 @@ def test_errorloc_instatus_a(capfd, indata, outstatus_no_instat):
         unit_id="RecordID",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=outstatus_no_instat,
     )
 
 @pytest.mark.m_auto_pass
-def test_errorloc_instatus_b(capfd, indata, instatus, outstatus_with_instat):
+def test_errorloc_instatus_b(indata, instatus, outstatus_with_instat):
     """Call errorloc WITH an instatus dataset, validate output as expected"""
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=indata,
         instatus=instatus,
@@ -45,16 +44,15 @@ def test_errorloc_instatus_b(capfd, indata, instatus, outstatus_with_instat):
         unit_id="RecordID",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=outstatus_with_instat,
     )
 
 @pytest.mark.m_auto_pass
-def test_errorloc_instatus_c(capfd, indata, instatus, outstatus_with_instat):
+def test_errorloc_instatus_c(indata, instatus, outstatus_with_instat):
     """Using Pyarrow Tables, Call errorloc WITH an instatus dataset, validate output as expected"""
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=pa.Table.from_pandas(indata),
         instatus=pa.Table.from_pandas(instatus),
@@ -65,18 +63,17 @@ def test_errorloc_instatus_c(capfd, indata, instatus, outstatus_with_instat):
         unit_id="RecordID",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=outstatus_with_instat,
     )
 
 @pytest.mark.m_auto_pass
-def test_errorloc_instatus_d(capfd, indata, instatus_different_case, outstatus_with_instat):
+def test_errorloc_instatus_d(indata, instatus_different_case, outstatus_with_instat):
     """Call errorloc with an instatus dataset that has different case
     for some variables compared with indata (i.e. Var1, ToTaL instead of var1, total).  
     Validate output as expected"""
 
-    banfftest.pytest_errorloc(
+    banfftest.errorloc(
         # Procedure Parameters
         indata=indata,
         instatus=instatus_different_case,
@@ -87,19 +84,18 @@ def test_errorloc_instatus_d(capfd, indata, instatus_different_case, outstatus_w
         unit_id="RecordID",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=outstatus_with_instat,
     )
 
 @pytest.mark.m_auto_pass
-def test_errorloc_instatus_e(capfd, errorloc_indata_01, errorloc_outstatus_01):
+def test_errorloc_instatus_e(errorloc_indata_01, errorloc_outstatus_01):
     """Test for expected output from errorloc procedure
 
     This particular case triggered a bug related to status codes not being reset in C code.  
     This bug was introduced during the initial implementation of C-code instatus for errorloc.  
     """
-    banff.testing.pytest_errorloc(
+    banff.testing.errorloc(
         indata=errorloc_indata_01,
         accept_negative=True,
         by='area',
@@ -110,7 +106,6 @@ def test_errorloc_instatus_e(capfd, errorloc_indata_01, errorloc_outstatus_01):
         unit_id='ident',
         weights='HEN_TOT=5.0; HEN_LT20=2.0; HEN_GE20=2.0; HEN_OTH=2.0;',
 
-        pytest_capture=capfd,
         expected_outstatus=errorloc_outstatus_01,
     )
 

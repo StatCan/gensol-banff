@@ -94,7 +94,7 @@ LDOPTS += $(LST_FP_LIBS)
 LDOPTS += --end-group
 # force libraries to link statically 
 LDOPTS += -l:libjansson.a
-LDOPTS += -l:libnanoarrow.a
+LDOPTS += -l:libnanoarrow_static.a
 # openmp (aka "open mp", "omp"): disabled, reenable with `LDOPTS += -lgomp`
 
 ##### DEFINE CALLABLE BUILD TARGETS ###########################################

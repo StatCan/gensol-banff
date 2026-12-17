@@ -25,7 +25,6 @@ def repeat_to_length(string_to_expand, length=None):
     return (string_to_expand * (int(length/len(string_to_expand))+1))[:length]
 
 def run_max_var_len_determin(
-        pytest_capture,
         id_len=None,
         by_len=None,
         total_len=None,
@@ -88,7 +87,7 @@ def run_max_var_len_determin(
         REC11	Q4	IDE	-5
     """)
 
-    banfftest.pytest_determin(
+    banfftest.determin(
         indata=indata,
         instatus=instatus,
         edits=f"{_q1_name} + Q2 + Q3 + Q4 - {_total_name} = 0;",
@@ -96,31 +95,28 @@ def run_max_var_len_determin(
         unit_id=id_name,
         by=by_name,
 
-        pytest_capture=pytest_capture,
         expected_outdata=outdata,
         expected_outstatus=outstatus,
         **kwargs,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin_typical(capfd):
+def test_var_len_determin_typical():
     """typical valid variable lengths"""
-    run_max_var_len_determin(capfd, )
+    run_max_var_len_determin()
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__edits_max(capfd):
+def test_var_len_determin__edits_max():
     """edits: max valid variable lengths"""
     run_max_var_len_determin(
-        capfd,
         total_len=max_allowed,
         q1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__edits_p1(capfd):
+def test_var_len_determin__edits_p1():
     """edits: max +1 variable lengths"""
     run_max_var_len_determin(
-        capfd,
         total_len=max_allowed+1,
         q1_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -132,10 +128,9 @@ def test_var_len_determin__edits_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__edits_x2(capfd):
+def test_var_len_determin__edits_x2():
     """edits: max *2 variable lengths"""
     run_max_var_len_determin(
-        capfd,
         total_len=max_allowed*2,
         q1_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -147,19 +142,17 @@ def test_var_len_determin__edits_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__varlist_max(capfd):
+def test_var_len_determin__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_determin(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__varlist_p1(capfd):
+def test_var_len_determin__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_determin(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -168,10 +161,9 @@ def test_var_len_determin__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_determin__varlist_x2(capfd):
+def test_var_len_determin__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_determin(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -180,7 +172,6 @@ def test_var_len_determin__varlist_x2(capfd):
     )
 
 def run_max_var_len_donorimp(
-        pytest_capture,
         id_len=None,
         must_match_len=None,
         data_excl_len=None,
@@ -283,7 +274,7 @@ def run_max_var_len_donorimp(
         REC11	REC14	1	2
     """)
 
-    banff_call= banfftest.pytest_donorimp(
+    banff_call= banfftest.donorimp(
         indata=indata,
         instatus=instatus,
         unit_id=id_name, 
@@ -302,7 +293,6 @@ def run_max_var_len_donorimp(
         data_excl_var=data_excl_name,
         by=by_name,
 
-        pytest_capture=pytest_capture,
         expected_outdata=outdata,
         expected_outstatus=outstatus,
         expected_outdonormap=outdonormap,
@@ -311,24 +301,22 @@ def run_max_var_len_donorimp(
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp_typical(capfd):
+def test_var_len_donorimp_typical():
     """typical valid variable lengths"""
-    run_max_var_len_donorimp(capfd)
+    run_max_var_len_donorimp()
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__edits_max(capfd):
+def test_var_len_donorimp__edits_max():
     """edits: max valid variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         total_len=max_allowed,
         q1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__edits_p1(capfd):
+def test_var_len_donorimp__edits_p1():
     """edits: max +1 variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         total_len=max_allowed+1,
         q1_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -340,10 +328,9 @@ def test_var_len_donorimp__edits_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__edits_x2(capfd):
+def test_var_len_donorimp__edits_x2():
     """edits: max *2 variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         total_len=max_allowed*2,
         q1_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -355,10 +342,9 @@ def test_var_len_donorimp__edits_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__varlist_max(capfd):
+def test_var_len_donorimp__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
         must_match_len=max_allowed,
@@ -366,10 +352,9 @@ def test_var_len_donorimp__varlist_max(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__varlist_p1(capfd):
+def test_var_len_donorimp__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         must_match_len=max_allowed+1,
@@ -380,10 +365,9 @@ def test_var_len_donorimp__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_donorimp__varlist_x2(capfd):
+def test_var_len_donorimp__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_donorimp(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         must_match_len=max_allowed*2,
@@ -395,7 +379,6 @@ def test_var_len_donorimp__varlist_x2(capfd):
 
 @pytest.mark.m_auto_pass
 def run_max_var_len_editstat(
-        pytest_capture,
         by_len=None,
         x1_len=None,
         **kwargs,
@@ -482,7 +465,7 @@ def run_max_var_len_editstat(
         X3	0	0	1	1	B
     """)
 
-    banfftest.pytest_editstat(
+    banfftest.editstat(
         indata=indata,
         edits=f"""
             {_x1_name}+1>=x2;
@@ -493,7 +476,6 @@ def run_max_var_len_editstat(
         by=by_name,
         accept_negative=True,
 
-        pytest_capture=pytest_capture,
         expected_outedit_applic=outedit_applic,
         expected_outedit_status=outedit_status,
         expected_outglobal_status=outglobal_status,
@@ -504,23 +486,21 @@ def run_max_var_len_editstat(
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat_typical(capfd):
+def test_var_len_editstat_typical():
     """typical valid variable lengths"""
-    run_max_var_len_editstat(capfd)
+    run_max_var_len_editstat()
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__edits_max(capfd):
+def test_var_len_editstat__edits_max():
     """edits: max valid variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         x1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__edits_p1(capfd):
+def test_var_len_editstat__edits_p1():
     """edits: max +1 variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         x1_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -531,10 +511,9 @@ def test_var_len_editstat__edits_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__edits_x2(capfd):
+def test_var_len_editstat__edits_x2():
     """edits: max *2 variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         x1_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -545,18 +524,16 @@ def test_var_len_editstat__edits_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__varlist_max(capfd):
+def test_var_len_editstat__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         by_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__varlist_p1(capfd):
+def test_var_len_editstat__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         by_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'by'",
@@ -564,10 +541,9 @@ def test_var_len_editstat__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_editstat__varlist_x2(capfd):
+def test_var_len_editstat__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_editstat(
-        capfd,
         by_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'by'",
@@ -575,7 +551,6 @@ def test_var_len_editstat__varlist_x2(capfd):
     )
 
 def run_max_var_len_errorloc(
-        pytest_capture,
         id_len=None,
         by_len=None,
         x1_len=None,
@@ -617,7 +592,7 @@ R07,CARDINALITY EXCEEDED
     """,
     sep=',')
 
-    banff_call= banfftest.pytest_errorloc(
+    banff_call= banfftest.errorloc(
         indata=indata,
         edits=f"{_x1_name}>=-5; {_x1_name}<=15; {_x2_name}>=30; {_x1_name}+{_x2_name}<=50;",
         weights=f"{_x1_name}=1.5;",
@@ -626,30 +601,27 @@ R07,CARDINALITY EXCEEDED
         unit_id=id_name,
         by=by_name,
 
-        pytest_capture=pytest_capture,
         expected_outstatus=outstatus,
         expected_outreject=outreject,
         **kwargs,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc_typical(capfd):
+def test_var_len_errorloc_typical():
     """typical valid variable lengths"""
-    run_max_var_len_errorloc(capfd)
+    run_max_var_len_errorloc()
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__edits_max(capfd):
+def test_var_len_errorloc__edits_max():
     """edits: max valid variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__edits_p1(capfd):
+def test_var_len_errorloc__edits_p1():
     """edits: max +1 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x1_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -660,10 +632,9 @@ def test_var_len_errorloc__edits_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__edits_x2(capfd):
+def test_var_len_errorloc__edits_x2():
     """edits: max *2 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x1_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -674,18 +645,16 @@ def test_var_len_errorloc__edits_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__weights_max(capfd):
+def test_var_len_errorloc__weights_max():
     """weights: max valid variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x2_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__weights_p1(capfd):
+def test_var_len_errorloc__weights_p1():
     """weights: max +1 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x2_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -696,10 +665,9 @@ def test_var_len_errorloc__weights_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__weights_x2(capfd):
+def test_var_len_errorloc__weights_x2():
     """weights: max *2 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         x2_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -710,19 +678,17 @@ def test_var_len_errorloc__weights_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__varlist_max(capfd):
+def test_var_len_errorloc__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__varlist_p1(capfd):
+def test_var_len_errorloc__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -731,10 +697,9 @@ def test_var_len_errorloc__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_errorloc__varlist_x2(capfd):
+def test_var_len_errorloc__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_errorloc(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -743,7 +708,6 @@ def test_var_len_errorloc__varlist_x2(capfd):
     )
 
 def run_max_var_len_estimato(
-        pytest_capture,
         id_len=None,
         by_len=None,
         data_excl_len=None,
@@ -885,7 +849,7 @@ def run_max_var_len_estimato(
         REC21	x	IVP	800
     """)
 
-    banff_call= banfftest.pytest_estimato(
+    banff_call= banfftest.estimato(
         indata=currentdata,
         indata_hist=histdata,
         instatus=curstatus,
@@ -898,7 +862,6 @@ def run_max_var_len_estimato(
         unit_id=id_name,
         seed=1732552490,
 
-        pytest_capture=pytest_capture,
         expected_warning_count=None,  # ignore warning count
         expected_outdata=outdata,
         expected_outstatus=outstatus,
@@ -906,17 +869,16 @@ def run_max_var_len_estimato(
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_estimato__typical(capfd):
+def test_var_len_estimato__typical():
     """typical valid variable lengths"""
-    run_max_var_len_estimato(capfd)
+    run_max_var_len_estimato()
 
 # estimator has no edits, hence no `_b`, `_c`, `_d` test cases
 
 @pytest.mark.m_auto_pass
-def test_var_len_estimato__varlist_max(capfd):
+def test_var_len_estimato__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_estimato(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
         data_excl_len=max_allowed,
@@ -924,10 +886,9 @@ def test_var_len_estimato__varlist_max(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_estimato__varlist_p1(capfd):
+def test_var_len_estimato__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_estimato(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         data_excl_len=max_allowed+1,
@@ -938,10 +899,9 @@ def test_var_len_estimato__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_estimato__varlist_x2(capfd):
+def test_var_len_estimato__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_estimato(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         data_excl_len=max_allowed*2,
@@ -952,7 +912,6 @@ def test_var_len_estimato__varlist_x2(capfd):
     )
 
 def run_max_var_len_massimpu(
-        pytest_capture,
         id_len=None,
         by_len=None,
         total_len=None,
@@ -1070,7 +1029,7 @@ REC20,REC04,0,
     """,
     sep=',')
 
-    banff_call= banfftest.pytest_massimpu(
+    banff_call= banfftest.massimpu(
         indata=indata,
         min_donors=1,
         percent_donors=1,
@@ -1082,7 +1041,6 @@ REC20,REC04,0,
         by=by_name,
         seed=1732554102,
 
-        pytest_capture=pytest_capture,
         expected_outdata=outdata,
         expected_outstatus=outstatus,
         expected_outdonormap=outdonormap,
@@ -1090,24 +1048,22 @@ REC20,REC04,0,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu_typical(capfd):
+def test_var_len_massimpu_typical():
     """typical valid variable lengths"""
-    run_max_var_len_massimpu(capfd)
+    run_max_var_len_massimpu()
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_match_max(capfd):
+def test_var_len_massimpu__must_match_max():
     """must_match: max valid variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         total_len=max_allowed,
         q1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_match_p1(capfd):
+def test_var_len_massimpu__must_match_p1():
     """must_match: max +1 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         total_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'must_match'",
@@ -1115,10 +1071,9 @@ def test_var_len_massimpu__must_match_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_match_x2(capfd):
+def test_var_len_massimpu__must_match_x2():
     """must_match: max *2 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         total_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'must_match'",
@@ -1126,19 +1081,17 @@ def test_var_len_massimpu__must_match_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_impute_max(capfd):
+def test_var_len_massimpu__must_impute_max():
     """must_impute: max valid variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         total_len=max_allowed,
         q1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_impute_p1(capfd):
+def test_var_len_massimpu__must_impute_p1():
     """must_impute: max +1 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         q1_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'must_impute'",
@@ -1146,10 +1099,9 @@ def test_var_len_massimpu__must_impute_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__must_impute_x2(capfd):
+def test_var_len_massimpu__must_impute_x2():
     """must_impute: max *2 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         q1_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'must_impute'",
@@ -1157,19 +1109,17 @@ def test_var_len_massimpu__must_impute_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__varlist_max(capfd):
+def test_var_len_massimpu__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__varlist_p1(capfd):
+def test_var_len_massimpu__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -1178,10 +1128,9 @@ def test_var_len_massimpu__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_massimpu__varlist_x2(capfd):
+def test_var_len_massimpu__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_massimpu(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -1190,7 +1139,6 @@ def test_var_len_massimpu__varlist_x2(capfd):
     )
 
 def run_max_var_len_outlier(
-        pytest_capture,
         id_len=None,
         by_len=None,
         x01_len=None,
@@ -1246,9 +1194,9 @@ def run_max_var_len_outlier(
         R0000025	X02	ODEL	HB	-13	-22	-10	20	26
     """)
 
-    banff_call= banfftest.pytest_outlier(
+    banff_call= banfftest.outlier(
         indata=outlierdata,
-        method="current",
+        method="HB",
         mii=4,
         mei=2.5,
         mdm=0.05,
@@ -1258,30 +1206,27 @@ def run_max_var_len_outlier(
         var=f"{_x01_name} X02",
         by=by_name,
 
-        pytest_capture=pytest_capture,
         expected_outstatus=outstatus,
         expected_outstatus_detailed=outstatus_detailed,
         **kwargs,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier_typical(capfd):
+def test_var_len_outlier_typical():
     """typical valid variable lengths"""
-    run_max_var_len_outlier(capfd)
+    run_max_var_len_outlier()
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__var_max(capfd):
+def test_var_len_outlier__var_max():
     """var: max valid variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         x01_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__var_p1(capfd):
+def test_var_len_outlier__var_p1():
     """var: max +1 variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         x01_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'var'",
@@ -1289,10 +1234,9 @@ def test_var_len_outlier__var_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__var_x2(capfd):
+def test_var_len_outlier__var_x2():
     """var: max *2 variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         x01_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'var'",
@@ -1300,19 +1244,17 @@ def test_var_len_outlier__var_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__varlist_max(capfd):
+def test_var_len_outlier__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         id_len=max_allowed,
         by_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__varlist_p1(capfd):
+def test_var_len_outlier__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         id_len=max_allowed+1,
         by_len=max_allowed+1,
         rc_should_be_zero=False,
@@ -1321,10 +1263,9 @@ def test_var_len_outlier__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_outlier__varlist_x2(capfd):
+def test_var_len_outlier__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_outlier(
-        capfd,
         id_len=max_allowed*2,
         by_len=max_allowed*2,
         rc_should_be_zero=False,
@@ -1333,7 +1274,6 @@ def test_var_len_outlier__varlist_x2(capfd):
     )
 
 def run_max_var_len_prorate(
-        pytest_capture,
         id_len=None,
         q1_len=None,
         **kwargs,
@@ -1398,7 +1338,7 @@ def run_max_var_len_prorate(
         R06	Q4	IPR	3.7
     """)
 
-    banff_call= banfftest.pytest_prorate(
+    banff_call= banfftest.prorate(
         indata=indata,
         edits=f"{_q1_name}+4Q2+2Q3+Q4=YEAR;",
         method="BASIC",
@@ -1409,7 +1349,6 @@ def run_max_var_len_prorate(
         accept_negative=True,
         unit_id=id_name,
 
-        pytest_capture=pytest_capture,
         expected_outdata=outdata,
         expected_outreject=outreject,
         expected_outstatus=outstatus,
@@ -1417,23 +1356,21 @@ def run_max_var_len_prorate(
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate_typical(capfd):
+def test_var_len_prorate_typical():
     """typical valid variable lengths"""
-    run_max_var_len_prorate(capfd)
+    run_max_var_len_prorate()
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__edits_max(capfd):
+def test_var_len_prorate__edits_max():
     """edits: max valid variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         q1_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__edits_p1(capfd):
+def test_var_len_prorate__edits_p1():
     """edits: max +1 variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         q1_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -1443,10 +1380,9 @@ def test_var_len_prorate__edits_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__edits_x2(capfd):
+def test_var_len_prorate__edits_x2():
     """edits: max *2 variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         q1_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=[
@@ -1456,18 +1392,16 @@ def test_var_len_prorate__edits_x2(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__varlist_max(capfd):
+def test_var_len_prorate__varlist_max():
     """varlists: max valid variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         id_len=max_allowed,
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__varlist_p1(capfd):
+def test_var_len_prorate__varlist_p1():
     """varlists: max +1 variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         id_len=max_allowed+1,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'unit_id'",
@@ -1475,10 +1409,9 @@ def test_var_len_prorate__varlist_p1(capfd):
     )
 
 @pytest.mark.m_auto_pass
-def test_var_len_prorate__varlist_x2(capfd):
+def test_var_len_prorate__varlist_x2():
     """varlists: max *2 variable lengths"""
     run_max_var_len_prorate(
-        capfd,
         id_len=max_allowed*2,
         rc_should_be_zero=False,
         msg_list_contains_exact=f"ERROR: variable name exceeds max length ({max_allowed}) in varlist 'unit_id'",

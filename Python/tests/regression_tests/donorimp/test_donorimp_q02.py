@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_q02_a(capfd, donorimp_indata_02, donorimp_instatus_10, donorimp_outstatus_02):
+def test_donorimp_q02_a(donorimp_indata_02, donorimp_instatus_10, donorimp_outstatus_02):
     """When MATCHFIELDSTAT is not specified, the matching fields 
     should not be added to the output status data set.  
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_10,
@@ -24,7 +24,6 @@ def test_donorimp_q02_a(capfd, donorimp_indata_02, donorimp_instatus_10, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outstatus=donorimp_outstatus_02,
     )

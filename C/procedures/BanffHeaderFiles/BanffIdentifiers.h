@@ -62,6 +62,8 @@
 #define BPN_POST_EDITS             "post_edits"
 #define BPN_SIDE                   "side"
 #define BPN_SIGMA                  "sigma"
+#define BPN_LOWER_P				   "lower_p"
+#define BPN_UPPER_P				   "upper_p"
 #define BPN_WEIGHTS                "weights"
 #define BPN_DATA_EXCL_VAR          "data_excl_var"
 #define BPN_DATA_EXCL_VAR_HIST     "hist_excl_var"

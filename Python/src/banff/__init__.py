@@ -26,6 +26,9 @@ from banff.proc import (
 # get version from package metadata
 __version__ = version("banff")
 
+# expose configurable package options
+from banff.config import options
+
 lg = logging  # alias for logging
 
 # Initialize Native Language Support (bilingual messages)
@@ -69,6 +72,7 @@ __all__ = [
     "log_level", # for user reference
     "massimp",
     "massimpu",
+    "options",
     "outlier",
     "prorate",
     "set_default_output_spec",

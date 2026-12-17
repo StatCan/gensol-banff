@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU04(capfd, JA_indata32, JA_instat33):
-    pytest_donorimp(
+def test_donorU04(JA_indata32, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33,
@@ -21,11 +21,9 @@ def test_donorU04(capfd, JA_indata32, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU04_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=3,
-        msg_list_sas=[
+        msg_list_contains=[
             "WARNING: There are not enough donors in the group processed. No imputation will be done.",
             "NOTE: DONORLIMIT = 1",
             "WARNING: DONORLIMIT parameters might prevent recipients from being imputed."

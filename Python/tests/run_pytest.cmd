@@ -4,9 +4,17 @@ rem ## Change log##
 rem ## 2023.09.01  - /PASS no longer runs performance tests
 rem ## 2023.10.05  - change the default options to reduce clutter in output
 rem ##             - copied from `unit_tests`, simplified
+rem ## 2026.07.07  - allow `python_cmd` override
 
-set version=2023.10.05
-set python_cmd=python
+set version=2026.07.07
+set "python_cmd_default=python"
+if not defined python_cmd (
+    set "python_cmd=%python_cmd_default%"
+    echo using default `python_cmd=%python_cmd_default%`
+    echo to override, `set python_cmd=^<python command^>`
+) else (
+    echo using `python_cmd=%python_cmd%`
+)
 set pytest_options_common=--verbose -rA --tb=short
 rem --verbose     adds line-per-test "PASSED" or "FAILED"
 rem -rA           ensures all captured output is printed and prints line-per-test status

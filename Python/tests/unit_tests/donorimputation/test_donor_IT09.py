@@ -2,12 +2,10 @@
 Results should be identical regardless of BY variable presence on status input file.  
 However, performance and console-logged WARNING: and NOTE: messages will differ"""
 import pytest
-from banff.testing import assert_dataset_equal, assert_substr_count
-import banff
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donor_IT09(capfd):# import necessary Python packages
+def test_donor_IT09():# import necessary Python packages
     import banff
     import pandas as pd
     from io import StringIO

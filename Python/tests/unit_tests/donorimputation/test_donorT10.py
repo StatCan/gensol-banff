@@ -1,11 +1,11 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorT10(capfd, JA_indata22, JA_instat19):
+def test_donorT10(JA_indata22, JA_instat19):
     
-    pytest_donorimp(
+    donorimp(
         # Banff Parameters
         indata=JA_indata22,
         instatus=JA_instat19,
@@ -23,11 +23,9 @@ def test_donorT10(capfd, JA_indata22, JA_instat19):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorT10_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=3,
-        msg_list_sas=[
+        msg_list_contains=[
             "ERROR: The lists of variables of the unit_id and by statements are mutually exclusive",
             "ERROR: The lists of variables of the unit_id and data_excl_var statements are mutually exclusive",
             "ERROR: The lists of variables of the data_excl_var and by statements are mutually exclusive"

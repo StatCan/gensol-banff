@@ -6,12 +6,12 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_massimpu_a01_a(capfd, massimpu_indata_01):
+def test_massimpu_a01_a(massimpu_indata_01):
     """The key variable must be a character variable.  
     When it is numeric, MassImp should not proceed.  
     Error messages should be printed to the log file.
     """
-    banfftest.pytest_massimpu(
+    banfftest.massimpu(
         # Procedure Parameters
         indata=massimpu_indata_01,
         min_donors=2,
@@ -21,7 +21,6 @@ def test_massimpu_a01_a(capfd, massimpu_indata_01):
         must_match="total staff",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ident' in list 'unit_id' (indata dataset) must be character, but it is numeric."

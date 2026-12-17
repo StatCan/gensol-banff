@@ -3,11 +3,11 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_s01_a(capfd, donorimp_indata_10, donorimp_instatus_08, donorimp_outdonormap_03):
+def test_donorimp_s01_a(donorimp_indata_10, donorimp_instatus_08, donorimp_outdonormap_03):
     """To verify that the default option is accept_negative=False.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_10,
         instatus=donorimp_instatus_08,
@@ -24,7 +24,6 @@ def test_donorimp_s01_a(capfd, donorimp_indata_10, donorimp_instatus_08, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=1,
         expected_outdonormap=donorimp_outdonormap_03,

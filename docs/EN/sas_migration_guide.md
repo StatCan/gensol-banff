@@ -296,9 +296,15 @@ This new table is disabled by default.  Specify `True`, or any valid output opti
 
 *Mass Imputation* produces an `outstatus` table with the flag `IMAS`.  
 
-##### Changes to *Outlier* `outstatus`
+##### Changes to *Outlier*
+###### `outstatus`
 
-*Outlier* now produces a standardized `outstatus` table.  Data which has been removed from `outstatus` is available in new optional table `outstatus_detailed`.  This new table contains the variables `<unit_id>`, `FIELDID`, `OUTLIER_STATUS` (formerly `OUTSTATUS`, not to be confused with the `oustatus` table's *`status`* variable), and any variables enabled by specifying `outlier_stats=True`.  The table is enabled by default.  Specify `False` to disable it.  
+*Outlier* now produces a standardized `outstatus` table.  Data which has been removed from `outstatus` is available in new optional table `outstatus_detailed`.  This new table contains the variables `<unit_id>`, `FIELDID`, `OUTLIER_STATUS` (formerly `OUTSTATUS`, not to be confused with the `oustatus` table's *`status`* variable), and any variables enabled by specifying `outlier_stats=True`.  The table is enabled by default.  Specify `False` to disable it.
+
+###### Outlier detection
+The version 3.2.0 release makes several changes to the outlier procedure, both to add functionality and streamline inputs. These are documented in the [outlier procedure guide](./Procedure%20Guides/outlier.md) and summarized below.
+  * For the HB outlier detection method, new parameters `lower_p` and `upper_p` allow users to replace the interquartile distances $(M-Q1)$ and $(Q3-M)$ with the distance between the median and a user-specified lower percentile (`lower_p`) or upper percentile (`upper_p`).
+  * For clarity and consistency between outlier detection methods, accepted `method` parameter values are now restricted to "SG" for Sigma-Gap outlier detection and "HB" (new)  for Hidiroglou-Berthelot outlier detection. Previously accepted values "CURRENT", "CU", "C", HISTORIC", "HT", "H", "RATIO", "R", "SIGMAGAP" and "S" are no longer accepted and will produce an error if specified. Note that all functionality remains; users may still apply the HB method to ratios and historical trends by specifying the `with_var` and/or `indata_hist` parameters, as documented in the outlier procedure guide linked above.
 
 ## Other Python Runtime Options
 

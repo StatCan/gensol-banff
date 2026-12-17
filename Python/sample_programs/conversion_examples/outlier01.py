@@ -26,7 +26,7 @@ outlierdata = outlierdata.sort_values(by=["Prov"])
 # run Banff procedure
 banff_call = banff.outlier(
     indata=outlierdata,
-    method="current",
+    method="HB",
     mii=4,
     mei=2.5,
     mdm=0.05,

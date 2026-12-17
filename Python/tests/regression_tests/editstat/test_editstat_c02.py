@@ -4,7 +4,7 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_editstat_c02_a(capfd, editstat_indata_02, 
+def test_editstat_c02_a(editstat_indata_02, 
                         editstat_outedits_reduced_01,
                         editstat_outedit_status_01,
                         editstat_outk_edits_status_01,
@@ -13,7 +13,7 @@ def test_editstat_c02_a(capfd, editstat_indata_02,
                         editstat_outvars_role_01,
                         ):
     """With accept_negative=False"""
-    banfftest.pytest_editstat(
+    banfftest.editstat(
         # Procedure Parameters
         indata=editstat_indata_02,
         edits="""
@@ -24,7 +24,6 @@ def test_editstat_c02_a(capfd, editstat_indata_02,
         accept_negative=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outedits_reduced=editstat_outedits_reduced_01,
         expected_outedit_status=editstat_outedit_status_01,
@@ -36,7 +35,7 @@ def test_editstat_c02_a(capfd, editstat_indata_02,
 
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_editstat_c02_b(capfd, editstat_indata_02, 
+def test_editstat_c02_b(editstat_indata_02, 
                         editstat_outedits_reduced_01,
                         editstat_outedit_status_01,
                         editstat_outk_edits_status_01,
@@ -45,7 +44,7 @@ def test_editstat_c02_b(capfd, editstat_indata_02,
                         editstat_outvars_role_01,
                         ):
     """Without accept_negative=False (results should be identical to accept_negative=False)"""
-    banfftest.pytest_editstat(
+    banfftest.editstat(
         # Procedure Parameters
         indata=editstat_indata_02,
         edits="""
@@ -56,7 +55,6 @@ def test_editstat_c02_b(capfd, editstat_indata_02,
         #accept_negative=False,  # intentionally commented out
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outedits_reduced=editstat_outedits_reduced_01,
         expected_outedit_status=editstat_outedit_status_01,

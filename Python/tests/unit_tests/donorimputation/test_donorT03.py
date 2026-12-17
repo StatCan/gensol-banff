@@ -1,4 +1,4 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 #@pytest.mark.m_in_development
@@ -7,8 +7,8 @@ import pytest
 #   - Validate output dataset according to valid possible values
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass # complete enough to be valuable at this point
-def test_donorT03(capfd, JA_indata14, JA_instat15):
-    pytest_donorimp(
+def test_donorT03(JA_indata14, JA_instat15):
+    donorimp(
         # Banff Parameters
         indata=JA_indata14,
         instatus=JA_instat15,
@@ -25,7 +25,5 @@ def test_donorT03(capfd, JA_indata14, JA_instat15):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorT03_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True
     )

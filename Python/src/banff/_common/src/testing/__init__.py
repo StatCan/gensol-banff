@@ -1,7 +1,6 @@
 from .assert_helper import (
     assert_dataset_equal,
     assert_dataset_value,
-    assert_log_consistent,
     assert_log_contains,
     assert_substr_count,
     run_standard_assertions,
@@ -13,7 +12,6 @@ __all__ = [
     "PAT_from_string",
     "assert_dataset_equal",
     "assert_dataset_value",
-    "assert_log_consistent",
     "assert_log_contains",
     "assert_substr_count",
     "run_pytest",

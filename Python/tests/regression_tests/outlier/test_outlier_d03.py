@@ -11,13 +11,13 @@ import banff.testing as banfftest
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
 @pytest.mark.m__default_var_list
-def test_outlier_d03_a(capfd, outlier_indata_03):
-    """method='c'
+def test_outlier_d03_a(outlier_indata_03):
+    """method='HB'
     """
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_03,
-        method="C",
+        method="HB",
         mii=3,
         mei=2,
         unit_id="ident",
@@ -26,7 +26,6 @@ def test_outlier_d03_a(capfd, outlier_indata_03):
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         expected_warning_count=0,
@@ -38,14 +37,14 @@ def test_outlier_d03_a(capfd, outlier_indata_03):
 @pytest.mark.j_ITSLMBANFF_156
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_d03_b(capfd, outlier_indata_03, outlier_indata_hist_01):
-    """method='h'
+def test_outlier_d03_b(outlier_indata_03, outlier_indata_hist_01):
+    """method='HB'
     """
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_03,
         indata_hist=outlier_indata_hist_01,
-        method="H",
+        method="HB",
         mii=3,
         mei=2,
         unit_id="ident",
@@ -54,7 +53,6 @@ def test_outlier_d03_b(capfd, outlier_indata_03, outlier_indata_hist_01):
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         expected_warning_count=0,
@@ -66,14 +64,14 @@ def test_outlier_d03_b(capfd, outlier_indata_03, outlier_indata_hist_01):
 @pytest.mark.j_ITSLMBANFF_156
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_outlier_d03_c(capfd, outlier_indata_03, outlier_indata_hist_01):
+def test_outlier_d03_c(outlier_indata_03, outlier_indata_hist_01):
     """method='s'
     """
-    banfftest.pytest_outlier(
+    banfftest.outlier(
         # Outlier Parameters
         indata=outlier_indata_03,
         indata_hist=outlier_indata_hist_01,
-        method="S",
+        method="sg",
         beta_i=1.5,
         beta_e=0.5,
         unit_id="ident",
@@ -82,7 +80,6 @@ def test_outlier_d03_c(capfd, outlier_indata_03, outlier_indata_hist_01):
         presort=False,
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         expected_warning_count=0,

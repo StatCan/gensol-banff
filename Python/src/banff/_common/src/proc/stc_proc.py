@@ -15,6 +15,7 @@ from .. import (
 from .. import (
     io_util as io,
 )
+from ..config import options
 from ..exceptions import (
     NormalizationError,
     ProcedureCError,
@@ -49,6 +50,7 @@ class GeneralizedProcedure(ABC):
         "presort" : True,
         "prefill_by_vars": True,
         "trace" : False,
+        "default_output_format" : None, # Set this to override the type_converter default when writing outputs for this proc only
     }
 
     # list of valid kwargs key words for this classes constructor
@@ -128,6 +130,15 @@ class GeneralizedProcedure(ABC):
             self._validate_keyword_args(keyword_args=keyword_args, log=log_lcl)  # only do this after validating deprecations
             self._validate_c_parameters(log=log_lcl)
 
+    @property
+    def captured_text(self):
+        """Console output text captured during procedure execution.
+
+        This attribute will be populated in cases where capturing is enabled,
+        such as when `capture=True` is specified.
+        """
+        return self._py_log_redirect.all_captured_text
+
     ##### SUBCLASS TO IMPLEMENT #####
     @abstractmethod
     def _call_c_code(self):
@@ -191,7 +202,7 @@ class GeneralizedProcedure(ABC):
     def _init_capture(self, capture, logger, keyword_args, log):  # noqa: ARG002  # `keyword_args` reserved for future/subclass use
         """Initialize 'capture' option.
 
-        Configures the `self._c_log_redirect` and `self._py_log_redirect` context managers to handle
+        Configures the `self._CCodeLogRedirect` and `self._py_log_redirect` context managers to handle
         console output according to the `capture` option.
         These context managers capture C and Python console logging, respectively,
         allowing output to be redirected to a particular stream handler, or suppressed.
@@ -205,23 +216,23 @@ class GeneralizedProcedure(ABC):
         """
         if isinstance(logger, logging.Logger):
             log.debug(_("`capture` option: enabled so `logger` captures C output"))
-            self._c_log_redirect = lg.capture.c_log_redirect(enabled=True, reprint=True, reprint_file=logger)
-            self._py_log_redirect = lg.capture.proc_py_log_redirect(enabled=False)
+            self._CCodeLogRedirect = lg.capture.CCodeLogRedirect(enabled=True, reprint=True, reprint_file=logger)
+            self._py_log_redirect = lg.capture.PythonLogRedirect(enabled=False)
         elif capture is None:
             # capture, but don't print captured text
             log.debug(_("`capture` option: configuring to suppress all procedure output"))
-            self._c_log_redirect = lg.capture.c_log_redirect(enabled=True, reprint=False)
-            self._py_log_redirect = lg.capture.proc_py_log_redirect(enabled=True, reprint=False)
+            self._CCodeLogRedirect = lg.capture.CCodeLogRedirect(enabled=True, reprint=False)
+            self._py_log_redirect = lg.capture.PythonLogRedirect(enabled=True, reprint=False)
         elif capture is True:
             # capture and print captured text
             log.debug(_("`capture` option: configuring to capture and reprint all procedure output"))
-            self._c_log_redirect = lg.capture.c_log_redirect(enabled=True, reprint=True)
-            self._py_log_redirect = lg.capture.proc_py_log_redirect(enabled=True, reprint=True)
+            self._CCodeLogRedirect = lg.capture.CCodeLogRedirect(enabled=True, reprint=True)
+            self._py_log_redirect = lg.capture.PythonLogRedirect(enabled=True, reprint=True)
         elif capture is False:
             # don't capture anything
             log.debug(_("`capture` option: default configuration (disabled)"))
-            self._c_log_redirect = lg.capture.c_log_redirect(enabled=False)
-            self._py_log_redirect = lg.capture.proc_py_log_redirect(enabled=False)
+            self._CCodeLogRedirect = lg.capture.CCodeLogRedirect(enabled=False)
+            self._py_log_redirect = lg.capture.PythonLogRedirect(enabled=False)
         else:
             mesg = _("Invalid value for `{}` parameter").format("capture")
             raise ValueError(mesg)
@@ -330,6 +341,8 @@ class GeneralizedProcedure(ABC):
                 mesg = _("Procedure '{}' C code not loaded").format(self._proc_name["long"])
                 log_lcl.error(mesg)
                 raise ProcedureNotLoadedError(mesg)
+
+            log_lcl.debug(_("Options: {}").format(str(options)))
 
             log_lcl.info(_("Loading input datasets"))
             with diag.SystemStats(_("TOTAL load input"), logger=log_lcl, log_level=logging.INFO):
@@ -529,7 +542,7 @@ class GeneralizedProcedure(ABC):
 
         Logging
             `_c_flush_buffer()` flushes the C buffer of any pending `stdout` output.
-            `_c_log_redirect` redirects C `stdout` and `stderr` output as configured during initialization
+            `_CCodeLogRedirect` redirects C `stdout` and `stderr` output as configured during initialization
 
         Exceptions and Errors
             A custom exception is raised when a procedure encounters an error and returns early with
@@ -551,7 +564,7 @@ class GeneralizedProcedure(ABC):
 
             # redirect C output as configured during `super.__init__()`
             with (
-                self._c_log_redirect,
+                self._CCodeLogRedirect,
                 diag.MemoryUsage(_("C execution"), logger=log_lcl),
                 c_runtime_locale(),
             ):
@@ -640,7 +653,8 @@ class GeneralizedProcedure(ABC):
                 with diag.SystemStats(_("output '{}'").format(ds.name), logger=log_lcl):
                     try:
                         log_lcl.debug(_("Processing '{}' dataset output").format(ds.name))
-                        ds.user_output = io.write_output_dataset(ds.ds_intermediate, ds.user_spec, log_lcl)
+                        ds.user_output = io.write_output_dataset(ds.ds_intermediate, ds.user_spec,
+                                                                 log_lcl, default_format=self.get_default_output_format())
                     except Exception as e:
                         mesg = _("Error occurred while writing '{}' output dataset").format(ds.name)
                         log_lcl.exception(mesg)
@@ -686,6 +700,18 @@ class GeneralizedProcedure(ABC):
         # copy before modifying: this ensures we don't modify a shared list
         cls._default_args = cls._default_args.copy()
         cls._default_args[key] = value
+
+    # default output format
+    def get_default_output_format(self) -> str:
+        """Return the default output format."""
+        return self.get_default("default_output_format")
+
+    @classmethod
+    def set_default_output_format(cls, value: str) -> None:
+        """Validate and set the default output format."""
+        from gconfid._common.src.io_util.type_converters import validate_output_spec
+        validate_output_spec(value)
+        cls.set_default("default_output_format", value)
 
     @staticmethod
     @abstractmethod

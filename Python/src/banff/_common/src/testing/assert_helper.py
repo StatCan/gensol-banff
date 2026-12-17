@@ -1,6 +1,7 @@
 import io  # for printing: creating StringIO buffer
 import re  # preprocessing console log
 import sys
+from abc import abstractmethod
 from pathlib import Path
 
 import numpy as np  # referring to types, like `np.int64`
@@ -8,7 +9,10 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 
-from .._log import get_misc_logger
+from .._log import (
+    capture,
+    get_misc_logger,
+)
 from ..io_util import (
     load_input_dataset,
 )
@@ -23,13 +27,13 @@ from ..io_util.processing import (
 # dictionary of keyword arguments passed in each procedure call
 _default_proc_kwargs = {}
 
-def assert_datasets_equal(ds_list, round_data=None, drop_columns=None):
+def assert_datasets_equal(ds_list, round_data=None, drop_columns=None, upcase_columns=None):
     """Assert that list of dataset pairs are equal.
 
     takes a list of dataset pairs (`[test_dataset, control_dataset]`) and comparison options,
     calls `assert_dataset_equal()` on each dataset pair in the list.
         `ds_list = [[<test_ds_1, control_ds_1], [<test_ds2, control_ds2], ...]`
-         - *test_dataset* must be correspond to the procedure call's `_<dataset-name>` member (of type `..io_util.GensysDataset`).
+         - *test_dataset* must be correspond to the procedure call's `_<dataset-name>` member (subclass of `..io_util.StcTable`).
          - *control_dataset* must be a type supported by `assert_dataset_equal(control_dataset=)`
     # Override options
         - To override option parameters for a specific dataset pair, specify a dictionary as a third member in that pair
@@ -39,6 +43,7 @@ def assert_datasets_equal(ds_list, round_data=None, drop_columns=None):
     options_parm = {
         "round_data"    : round_data,
         "drop_columns"  : drop_columns,
+        "upcase_columns": upcase_columns,
     }
 
     # process each dataset pair
@@ -70,6 +75,7 @@ def assert_datasets_equal(ds_list, round_data=None, drop_columns=None):
         assert_dataset_equal(
             round_data      = options_run["round_data"],
             drop_columns    = options_run["drop_columns"],
+            upcase_columns  = options_run["upcase_columns"],
             dataset_name    = ds_test.name,
             test_dataset    = ds_test.user_output,
             control_dataset = ds_control,
@@ -79,6 +85,7 @@ def assert_dataset_equal(
     test_dataset,
     control_dataset,
     dataset_name,
+    upcase_columns=False,
     sort_columns=True,
     sort_values=True,
     round_data=None,
@@ -170,6 +177,12 @@ def assert_dataset_equal(
                 test_dataset = round_pat(test_dataset)
                 control_dataset = round_pat(control_dataset)
 
+            # handle parameter: upcase_columns
+            if upcase_columns:
+                print(f"   upcase columns: {upcase_columns}")
+                test_dataset = test_dataset.rename_columns([x.upper() for x in test_dataset.column_names])
+                control_dataset = control_dataset.rename_columns([x.upper() for x in control_dataset.column_names])
+
             # handle parameter: sort_columns
             if sort_columns:
                 print("   sort columns: True")
@@ -214,6 +227,12 @@ def assert_dataset_equal(
                         if in_col.upper() == drop_col:
                             print(f"     dropped column '{in_col}' from test dataset")
                             test_dataset.drop(columns=in_col, inplace=True)
+
+            # handle parameter: upcase_columns
+            if upcase_columns:
+                print(f"   upcase columns: {upcase_columns}")
+                test_dataset = test_dataset.rename(columns={x: x.upper() for x in test_dataset.columns.to_list()})
+                control_dataset = control_dataset.rename(columns={x: x.upper() for x in control_dataset.columns.to_list()})
 
             # handle parameter: sort_columns
             if sort_columns:
@@ -282,15 +301,14 @@ def assert_log_contains(msg, test_log, clean_whitespace=False):
     """Check for `msg` in `test log`.
 
     Assert that it is found
-    See `assert_log_consistent` for more details
     """
     print(f"assert_log_contains(clean_whitespace={clean_whitespace}, ...)")
     print(f"   searching for:     {msg}")
 
     # preprocess inputs
     if clean_whitespace:
-        msg_P = preprocess_input(msg)
-        test_log_P = preprocess_input(test_log)
+        msg_P = preprocess_log_text(msg)
+        test_log_P = preprocess_log_text(test_log)
     else:
         msg_P = msg
         test_log_P = test_log
@@ -303,34 +321,6 @@ def assert_log_contains(msg, test_log, clean_whitespace=False):
     print(f"   found in test log: {in_test}")
 
     assert in_test, f"assert_log_contains: could not find '{msg}'"
-
-def assert_log_consistent(msg, test_log, sas_log_path, must_exist=False, clean_whitespace=False):
-    """Check for `msg` in `test_log` and in log file found at `sas_log_path`.
-
-    assert that it is either present in both, or not present in both
-    i.e. assert fails if there's an inconsistency w.r.t. presence
-
-    Tighten the check using `must_exist=True` - assert also fails if `msg` not found in the SAS log
-    """
-    Warning(f"`assert_log_consistent` deprecated, using assert_log_contains, ignoring must_exist ({must_exist}) and sas_log_path ({sas_log_path})")
-    return assert_log_contains(msg=msg, test_log=test_log, clean_whitespace=clean_whitespace)
-
-def assert_substr_count_consistent(substr_to_count, test_log, sas_log_path):
-    """Check count of `substr_to_count` in `test_log` and.
-
-    in the log file found at `sas_log_path`.
-    asserts that the counts are equal
-    """
-    print(f"searching for: {substr_to_count}")
-
-    sas_log = read_log_file(sas_log_path)
-    sas_log_count = sas_log.count(substr_to_count)
-    test_log_count = test_log.count(substr_to_count)
-    print(f"   sas_log_count: {sas_log_count}")
-    print(f"   test_log_count: {test_log_count}")
-
-    mesg = f"assert_substr_count_consistent: inconsistent count of '{substr_to_count}', TEST has {test_log_count}, SAS has {sas_log_count}"
-    assert sas_log_count == test_log_count, mesg
 
 def assert_substr_count(substr_to_count="ERROR:", test_log=None, expected_count = 0):
     """Calculate count of `substr_to_count` in `test_log`.
@@ -352,36 +342,59 @@ def assert_substr_count(substr_to_count="ERROR:", test_log=None, expected_count 
     assert test_count >= expected_count, f"assert_substr_count: found {expected_count - test_count} fewer than expected of '{substr_to_count}'"
     assert test_count <= expected_count, f"assert_substr_count: found {test_count - expected_count} more than expected of '{substr_to_count}'"
 
-def get_console_log(pytest_capture):
-    return pytest_capture.readouterr()[0]
-
 def get_control_dataset_path(dataset_name=None, depth=2):
-    """Prepend path to `control_data` directory to `dataset_name` if appropriate.
+    """Resolve file path relative to caller.
 
-    In the case where a filename (without path) is provided, and that file exists
-    in the `control_data` folder, the path to that file is returned.
-    Otherwise, the original value is returned.
+    Returns any `dataset_name` which is not a `pathlib.Path` or `str`.
+    If the path cannot be resolved, or it is resolved as-is, the original value is returned.
+    Otherwise, the resolved absolute path is returned as a `pathlib.Path` object.
+    - while attempting to resolve the path, this function checks for a "control_data" directory
 
-    `depth` - varies depending on the stack depth from the original test file.
+    Use this function to resolve relative paths using any function in the call stack as the root.
+
+        For instance, when a test case is written in a file which is accompanied by input datasets,
+        call this function from the test case with `depth=1` to retrieve the path relative to the directory
+        the test case is located in.
+        Testing wrappers which call this function can use a stack depth greater than 1 so that paths
+        are resolved relative to the test case, not the wrapper.
     """
-    if not isinstance(dataset_name, str):
+    # check type, convert `str` to `pathlib.Path`
+    if isinstance(dataset_name, Path):
+        ds_path = dataset_name
+    elif isinstance(dataset_name, str):
+        ds_path = Path(dataset_name)
+    else:
         return dataset_name
 
-    control_path = Path(sys._getframe(depth).f_code.co_filename).parent / "control_data" / dataset_name  # noqa: SLF001 # don't mind this sketchy code
+    # if path exists as-is, return original value
+    if ds_path.exists():
+        return dataset_name
 
-    if control_path.exists():
-        print(f"{__package__}: dataset '{dataset_name}' found in control_data folder, will load file at path '{control_path}'")
-        return str(control_path)
+    def _resolve_relative_path():
+        """Return the first resolved path that exists.
+
+        `depth+1` accounts for inner function adding to stack
+        """
+        # try relative to caller
+        try_path = Path(sys._getframe(depth+1).f_code.co_filename).parent / ds_path  # noqa: SLF001 # don't mind this sketchy code
+        if try_path.exists():
+            return try_path
+
+        # try relative to caller in `control_data` folder
+        try_path = Path(sys._getframe(depth+1).f_code.co_filename).parent / "control_data"/ ds_path  # noqa: SLF001 # don't mind this sketchy code
+        if try_path.exists():
+            return try_path
+
+        return ds_path
+
+    # if relative path, try to resolve
+    if not ds_path.is_absolute():
+        ds_path = _resolve_relative_path()
+        if ds_path.exists():
+            print(f"{__package__}: dataset '{dataset_name}' found at path '{ds_path}'")
+            return ds_path
 
     return dataset_name
-
-def get_log_path(sas_log_name, stack_level=2):
-    """Given a filename, determine the full path.
-
-    Looks `stack_level` levels up in the call stack, determines function's file path,
-    generates path to sas log files
-    """
-    return str(Path(sys._getframe(stack_level).f_code.co_filename).parent / "output-sas" / sas_log_name)  # noqa: SLF001 # don't mind this sketchy code
 
 def inspect_dataset_difference(test_dataset=None, control_dataset=None):
     """Inspect two datasets and print summary of various differences, including.
@@ -605,14 +618,14 @@ def inspect_dataset_difference(test_dataset=None, control_dataset=None):
                 # INSPECT: `pandas.DataFrame.info()`
                 for ds, ds_name in [(test_dataset, "test"), (control_dataset, "control")]:
                     print(f"   printing pandas `.info()` for {ds_name} dataset:")
-                    print_dataset_info(dataset=ds, indent=f"{indent}  ", print_output=True)
+                    print_pandas_info(dataset=ds, indent=f"{indent}  ", print_output=True)
                     print()
             else:
                 return
 
     print() # blank line
 
-def load_control_dataset(ds_ref, depth=4):
+def load_control_dataset(ds_ref):
     """Load `ds_ref` using the normal load function.  First however, process `ds_ref`.
 
     to search *control_data* folder
@@ -620,11 +633,12 @@ def load_control_dataset(ds_ref, depth=4):
     if ds_ref is None:
         return ds_ref
 
-    return load_input_dataset(get_control_dataset_path(ds_ref, depth=depth), get_misc_logger())
+    return load_input_dataset(ds_ref, get_misc_logger())
 
-def preprocess_input(str_in):
+def preprocess_log_text(str_in):
+    """Compresses whitespace and repeating '...'."""
     str_out = str_in
-    # remote whitespace
+    # remove whitespace
     str_out = re.sub(r"\s+", " ", str_out)
     # replace  "text..........:" => "text.:"
     str_out = re.sub(r"(\.)(\.)+:", ".:", str_out)
@@ -650,7 +664,7 @@ def print_dataset_contents_verbose(dataset=None, indent="", print_output=True):
 
         return temp_str
 
-def print_dataset_info(dataset=None, indent="", print_output=True):
+def print_pandas_info(dataset=None, indent="", print_output=True):
     temp_buff=io.StringIO()
     dataset.info(buf=temp_buff, memory_usage=False, show_counts=False)
     out_str = indent + temp_buff.getvalue().replace("\n", f"\n{indent}")
@@ -658,25 +672,30 @@ def print_dataset_info(dataset=None, indent="", print_output=True):
         print(out_str)
     return out_str
 
-def read_log_file(log_path):
-    if Path(log_path).exists():
-        mesg = f"log file does not exist: {log_path}"
-        raise FileNotFoundError(mesg)
+def run_standard_assertions(
+        expect_zero_rc=True,
+        rc=None,
+        python_log=None,
+        msg_list_contains=None,
+        msg_list_contains_exact=None,
+        expect_error_count=None,
+        expect_warning_count=None,
+        ds_compare_list=None,
+        round_data=None,
+        drop_columns=None,
+        upcase_columns=False,
+    ):
+    """Run a set of assertions in a single function call.
 
-    with open(log_path, "r") as log_file:  # noqa: PTH123  # No thanks, I'll use `open()`
-        log_content= log_file.read()
-        return log_content
+    This function makes calls to numerous functions which implement particular types of assertions
+    such as:
+    - message existence
+    - warning and error counts
+    - return code check
+    - comparing output datasets with expected output datasets
 
-def run_standard_assertions(expect_zero_rc=True, rc=None, python_log=None,
-                          sas_log_path=None, msg_list_sas=None, msg_list_sas_exact=None,
-                          msg_list_contains=None, msg_list_contains_exact=None,
-                          expect_error_count=None, expect_warning_count=None,
-                          ds_compare_list=None, round_data=None, drop_columns=None,
-                          pytest_capture=None):
-    if msg_list_sas is None:
-        msg_list_sas=[]
-    if msg_list_sas_exact is None:
-        msg_list_sas_exact=[]
+    See the implementation for details.
+    """
     if msg_list_contains is None:
         msg_list_contains=[]
     if msg_list_contains_exact is None:
@@ -686,26 +705,6 @@ def run_standard_assertions(expect_zero_rc=True, rc=None, python_log=None,
 
     print("####################################### RUNNING ASSERTIONS #######################################")
     try:
-        # build SAS log path
-        if sas_log_path is not None:
-            sas_log_path = get_log_path(sas_log_name=sas_log_path, stack_level=4)
-
-        # assert that "cleaned" message exists in both SAS and Python logs
-        if isinstance(msg_list_sas,str):
-            msg_list_sas = [msg_list_sas]
-        for message in msg_list_sas:
-            assert sas_log_path is not None, "UNIT TEST SETUP ERROR: `sas_log_path` erroneously blank"
-            assert_log_consistent(test_log=python_log, sas_log_path=sas_log_path, must_exist=True, clean_whitespace=True, msg=message)
-            print()
-
-        # assert exact message exists in both SAS and Python logs
-        if isinstance(msg_list_sas_exact,str):
-            msg_list_sas_exact = [msg_list_sas_exact]
-        for message in msg_list_sas_exact:
-            assert sas_log_path is not None, "UNIT TEST SETUP ERROR: `sas_log_path` erroneously blank"
-            assert_log_consistent(test_log=python_log, sas_log_path=sas_log_path, must_exist=True,clean_whitespace=False, msg=message)
-            print()
-
         # assert that "cleaned" message exists in Python log
         if isinstance(msg_list_contains,str):
             msg_list_contains = [msg_list_contains]
@@ -722,7 +721,9 @@ def run_standard_assertions(expect_zero_rc=True, rc=None, python_log=None,
 
         # assert return value is correct
         if isinstance(expect_zero_rc, bool):
-            if expect_zero_rc:
+            if rc is None:
+                print("cannot assert, RC is None\n")
+            elif expect_zero_rc:
                 assert rc == 0, f"Procedure returned non-zero value when zero was expected: {rc}"
                 print("asserted RC == 0\n")
             else:
@@ -741,73 +742,94 @@ def run_standard_assertions(expect_zero_rc=True, rc=None, python_log=None,
             print()
 
         # assert test and control datasets match
-        assert_datasets_equal(ds_compare_list, round_data=round_data, drop_columns=drop_columns)
+        assert_datasets_equal(
+            ds_compare_list,
+            round_data=round_data,
+            drop_columns=drop_columns,
+            upcase_columns=upcase_columns,
+        )
         print()
 
         print("################################ ASSERTIONS COMPLETE WITHOUT ERROR ###############################")
     except Exception:
         print("####################################### ASSERTIONS FAILED ########################################")
         raise
-    finally:
-        out_assert = get_console_log(pytest_capture) # get console log for arrange and act
 
-        print(python_log)
-        print(out_assert)
+class _GeneralizedTester:
+    """Base class wrapper test classes.
 
-class PytestProcedure:
-    """Base class for Procedure Pytest helper functions.
+    Create a subclass from this class to implement a wrapper for testing a function or class.
+    Tests are executed upon instantiation of the subclass.
+    The subclass must implement the `_action()` method in order to execute some sort of test.  User
+    specified parameters for the action should be accepted by `__init__()` and stored as an attribute
+    for use by the `_action()` method.
 
-    SUBCLASS MUST
-        - populate the `self.ds_compare_list` with list containing a tuple for each output dataset
-          - for associating expected and actual output datasets
-          - populate tuple with `(<output-dataset>, expected_<output-dataset>)`
+    The subclass must call the superclass `__init__()`.  Options available in the superclass constructor
+    can be exposed in the subclass constructor as desired.
 
+    This class runs the test by calling `_action()` while capturing console output.
+    It then runs a set of assertions based on what the subclass provided when calling the constructor.
+
+    Assertions can include comparing actual output datasets with expected output datasets.
+        This is enabled whenever the `ds_compare_list` attribute is populated described in the
+        docstring for `assert_datasets_equal()`.
+        Note that the `ds_compare_list` attribute should be set by the subclass `_action()` method.
+
+    See the `run_standard_assertions()` for more details on available assertions.
     """
 
     def __init__(
             self,
             #### Unit test parameters
-            pytest_capture          = None, # for the `capfd` which captures the console log
-            sas_log_name            = None,
-            msg_list_sas            = None,
-            msg_list_sas_exact      = None,
             msg_list_contains       = None,
             msg_list_contains_exact = None,
             expected_error_count    = 0,
             expected_warning_count  = 0,
-            rc_should_be_zero       = True,
+            rc_should_be_zero       = None,
             round_data              = None,
-            drop_columns            = True,
-            by                      = None,
+            drop_columns            = None,
+            upcase_columns          = False,
     ):
-        if msg_list_sas is None:
-            msg_list_sas=[]
-        if msg_list_sas_exact is None:
-            msg_list_sas_exact=[]
         if msg_list_contains is None:
             msg_list_contains=[]
         if msg_list_contains_exact is None:
             msg_list_contains_exact=[]
 
+        self.c_return_code = None
+        self.ds_compare_list = []
+
+        #### run actions
+        print("############################# PROCEDURE LOG STARTS on next line #################################")
+        with capture.PythonLogRedirect(enabled=True, reprint=False) as log_redirect:
+            self._action()
+        self.captured_text = log_redirect.captured_text
+        print(self.captured_text)
         print("############################# PROCEDURE LOG ENDED on previous line ##############################")
 
-        #### assert
-        self.out_act = get_console_log(pytest_capture) # get console log for arrange and act
-
+        ### run assertions
         # load expected datasets
         for i in range(len(self.ds_compare_list)):
             self.ds_compare_list[i][1] = load_control_dataset(self.ds_compare_list[i][1])
 
-        if drop_columns is True:
-            drop_columns = by
+        with capture.PythonLogRedirect(enabled=True, reprint=True):  # not sure there's any need to capture and reprint here
+            run_standard_assertions(
+                expect_zero_rc=rc_should_be_zero,
+                rc=self.c_return_code,
+                python_log=self.captured_text,
+                msg_list_contains=msg_list_contains,
+                msg_list_contains_exact=msg_list_contains_exact,
+                expect_error_count=expected_error_count,
+                expect_warning_count=expected_warning_count,
+                ds_compare_list=self.ds_compare_list,
+                round_data=round_data,
+                drop_columns=drop_columns,
+                upcase_columns=upcase_columns,
+            )
 
-        run_standard_assertions(
-            expect_zero_rc      = rc_should_be_zero,    rc                      = self.c_return_code,
-            python_log          = self.out_act,         sas_log_path            = sas_log_name,
-            msg_list_sas        = msg_list_sas,         msg_list_sas_exact      = msg_list_sas_exact,
-            msg_list_contains   = msg_list_contains,    msg_list_contains_exact = msg_list_contains_exact,
-            expect_error_count  = expected_error_count, expect_warning_count    = expected_warning_count,
-            ds_compare_list     = self.ds_compare_list,      round_data              = round_data,
-            drop_columns        = drop_columns,
-            pytest_capture      = pytest_capture,
-        )
+    @abstractmethod
+    def _action(self):
+        """Perform the action part of the test.
+
+        If the action produces output datasets that will be asserted against, populate
+        the `ds_compare_list` attribute as described in this classes docstring.
+        """

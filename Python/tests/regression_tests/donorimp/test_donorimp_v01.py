@@ -8,11 +8,11 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_155
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_v01_a(capfd, donorimp_indata_14, donorimp_instatus_16):
+def test_donorimp_v01_a(donorimp_indata_14, donorimp_instatus_16):
     """RANDMISS does not exist
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Banff Parameters
         indata=donorimp_indata_14,
         instatus=donorimp_instatus_16,
@@ -26,7 +26,6 @@ def test_donorimp_v01_a(capfd, donorimp_indata_14, donorimp_instatus_16):
         rand_num_var="RANDMISS",
 
         # Unit Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'RANDMISS' in list 'rand_num_var' (indata dataset) not found."

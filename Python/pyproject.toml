@@ -1,32 +1,52 @@
 [build-system]
 # PEP 518 recommends both setuptools and wheel be required
-requires = ["setuptools>=70.00", "wheel", "pip>=23.3"]
+requires = [
+  "setuptools>=70.00", 
+  "wheel", 
+  "pip>=26.2.2"
+]
 build-backend = "setuptools.build_meta"
+
 [project]
 name = "banff"
-version = "3.01.003"
+version = "3.2.2"
 maintainers = [
   {name = "Banff Support, Statistics Canada", email = "statcan.banff-banff.statcan@statcan.gc.ca"}
 ]
 authors = [
   { name="Stephen Arsenualt", email="stephen.arsenault@statcan.gc.ca" },
 ]
-description = "Initial Banff package"
+description = "Banff, a statistical package for performing various data editing functions, including imputation"
 readme = {file = "README.md", content-type = "text/markdown"}
 license = {file = "LICENSE"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)"
 ]
+
+###Dependencies explained
+##PYARROW
+# things fail below 14.0.0
+# 19.0.0 has issues with string dtypes in relation to pandas, patched in 19.0.1
+##PANDAS
+# SAS support fails below 2.0.0
+# below 2.2 has issues with PyArrow conversions in newer PyArrow versions
+  # only trust tested major releases
+##NANOARROW
+# this library in early development, adjust major releases
+##DUCKDB
+# Things fail below 0.7.0
+# 1.3.1 breaks in Windows due to lack of support for old MSVC distributions,
+# 1.3.2 causes an access violation in Windows pipeline exclude_where tests when running in sequence
 dependencies = [
-  "pandas>=2.0.0,<3",  # SAS support fails below 2.0.0, pandas 3 compatibility untested
-  "pandas[parquet]>=2.0.0",  # incase pandas requires a newer version of pyarrow
-  "pyarrow>=14.0.0,<19",  # things fail below 14.0.0
-  "nanoarrow>=0.5.0,<0.7",  # this library in early development, adjust for each release
-  "duckdb>=0.7.0,<2",  # things fail below 0.7.0
+  "duckdb>=0.7.0, !=1.3.1, !=1.3.2, <2",
+  "nanoarrow>=0.5.0, <1",
+  "pandas[parquet]>=2.2.0, <4",
+  "pyarrow>=14.0.0, !=19.0.0",
 ]
+
 [project.optional-dependencies]
 test = [
   "pytest",
@@ -129,6 +149,7 @@ lint.select = [
 
 # Ignored rules should be associated with a comment indicating why is it being ignored 
 lint.ignore = [
+  "RET502",   # we can implicitly `return None` using `return` when we want
   "ICN001",  # sometimes we want unaliased imports, but this rule doesn't allow that
   "FBT",
   "PD008",

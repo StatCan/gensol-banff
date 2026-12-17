@@ -83,6 +83,8 @@ class ProcOutlier(BanffProcedure):
             method: str | None = None,
             side: str | None = None,
             sigma: str | None = None,
+            lower_p: int | None = None,
+            upper_p: int | None = None,
             # USER dataset references
             indata: pyarrow.Table | pandas.DataFrame | Path | str | None = None,
             indata_hist: pyarrow.Table | pandas.DataFrame | Path | str | None = None,
@@ -142,6 +144,10 @@ class ProcOutlier(BanffProcedure):
         :type side: str | None, optional
         :param sigma: SG type of deviation ('MAD' or 'STD') to be calculated. Default='MAD'.
         :type sigma: str | None, optional
+        :param lower_p: The lower percentile to use when determining outlier thresholds. Default=25 or 100-upper_p
+        :type lower_p: int | None, optional
+        :param upper_p: The upper percentile to use when determining outlier thresholds. Default=75 or 100-lower_p
+        :type upper_p: int | None, optional
         :param indata: Input statistical data. Mandatory.
         :type indata: pyarrow.Table | pandas.DataFrame | Path | str | None, optional
         :param indata_hist: Input historical data.
@@ -185,6 +191,8 @@ class ProcOutlier(BanffProcedure):
         parm_dict["method"]            = method
         parm_dict["side"]              = side
         parm_dict["sigma"]             = sigma
+        parm_dict["lower_p"]           = lower_p
+        parm_dict["upper_p"]           = upper_p
         self.c_parms = parm_dict
 
         # INTERNAL dataset components (they store USER datasets/output specifications)

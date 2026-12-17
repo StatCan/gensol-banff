@@ -1,10 +1,10 @@
-from banff.testing import pytest_donorimp
+from banff.testing import donorimp
 import pytest
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU02_a(capfd, JA_indata32, JA_instat33):
-    pytest_donorimp(
+def test_donorU02_a(JA_indata32, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33,
@@ -21,11 +21,9 @@ def test_donorU02_a(capfd, JA_indata32, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU02a_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_warning_count=2,
-        msg_list_sas=[
+        msg_list_contains=[
             "NOTE: DONORLIMIT = 2",
             "WARNING: DONORLIMIT parameters might prevent recipients from being imputed."
         ]
@@ -34,8 +32,8 @@ def test_donorU02_a(capfd, JA_indata32, JA_instat33):
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU02_b(capfd, JA_indata32, JA_instat33):
-    pytest_donorimp(
+def test_donorU02_b(JA_indata32, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33,
@@ -52,10 +50,8 @@ def test_donorU02_b(capfd, JA_indata32, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU02b_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas=[
+        msg_list_contains=[
             "NOTE: DONORLIMIT = 6",
             "NOTE: DONORLIMIT = 3",
             "NOTE: DONORLIMIT = 2",
@@ -65,8 +61,8 @@ def test_donorU02_b(capfd, JA_indata32, JA_instat33):
 
 @pytest.mark.m_validated
 @pytest.mark.m_auto_pass
-def test_donorU02_c(capfd, JA_indata32, JA_instat33):
-    pytest_donorimp(
+def test_donorU02_c(JA_indata32, JA_instat33):
+    donorimp(
         # Banff Parameters
         indata=JA_indata32,
         instatus=JA_instat33,
@@ -83,10 +79,8 @@ def test_donorU02_c(capfd, JA_indata32, JA_instat33):
         ,
 
         # Unit Test Parameters
-        sas_log_name="donorU02c_sas.txt",
-        pytest_capture=capfd,
         rc_should_be_zero=True,
-        msg_list_sas=[
+        msg_list_contains=[
             "NOTE: DONORLIMIT = 6",
             "NOTE: DONORLIMIT = 3",
             "NOTE: DONORLIMIT = 5"

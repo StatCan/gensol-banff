@@ -25,33 +25,70 @@ from nanoarrow.c_schema import allocate_c_schema
 
 from .. import _log as lg
 from ..io_util import type_converters as tc
+from ..io_util.processing import handle_arrow_string_data
 from ..nls import _
 
 jansson_input_encoding = "utf-8"
 jansson_output_encoding = jansson_input_encoding
-class GensysDataset(ABC):
-    """Abstract Base Class for procedure input and output datasets.
 
-    This class used primarily by the GeneralizedProcedure class and its subclasses
-    It is used as a base class for both input and output datasets.
-    It keeps track of the user-provided dataset (or output dataset specification) while
-    providing an "intermediate format" copy of the dataset suitable for processing without
-    regard to the user provided/requested format.
-    `user_spec` holds the user-provided value in both cases, this value shall not be modified.
-        For input datasets
-            - `ds_intermediate` will be populated with the
-            intermediate formatted version of `user_spec`
-        For output datasets
-            - `ds_intermediate` will hold the "unpacked" output dataset from
-            the C code
+# create list of tuples, one per supported file type
+SUPPORTED_INPUT_FORMATS = [   # ("format-name", "loaded format", <file extensions>, <optional warning message>)
+    ("Arrow IPC", "pyarrow.Table", tc.file_ext_arrowipc, tc.PAT_from_arrowipc_file, None),
+    ("Feather", "pyarrow.Table", tc.file_ext_feather, tc.PAT_from_feather_file, None),
+    ("Parquet", "pyarrow.Table", tc.file_ext_parquet, tc.PAT_from_parquet_file, None),
+    ("CSV", "pyarrow.Table", tc.file_ext_csv, tc.PAT_from_csv_file,
+        _("csv files are not recommended for input due to low numeric precision and inconsistent data types")),
+    ("SAS Dataset", "pandas.DataFrame", tc.file_ext_sas, tc.DF_from_sas_file, None),
+]
 
-    MEMBERS:
-    `user_spec` - user-provided input dataset OR output dataset specification
-    `ds_intermediate` - intermediate format dataset
-    `mandatory` - if the dataset is mandatory (user provides input OR c must generate output)
+# create list of tuples, one per supported file type
+#  at least one "writer func" must be defined, the other *can* be `None`
+SUPPORTED_OUTPUT_FORMATS = [  # ("format name", <file extensions>, <pyarrow writer func>, <pandas writer func>)
+    ("Arrow IPC", tc.file_ext_arrowipc, tc.PAT_to_arrowipc_file, None),
+    ("CSV", tc.file_ext_csv, tc.PAT_to_csv_file, tc.DF_to_csv_file),
+    ("Feather", tc.file_ext_feather, tc.PAT_to_feather_file, tc.DF_to_feather_file),
+    ("Parquet", tc.file_ext_parquet, tc.PAT_to_parquet_file, tc.DF_to_parquet_file),
+]
+
+class StcTable(ABC):
+    """Abstract Base Class for table wrapper classes.
+
+    All input and output tables share the following attributes
+
+    - `name`: string naming the table
+    - `user_spec`: for storeing what the user originally specified
+    - `mandatory`: boolean identifying if dataset is mandatory or not
+    - `ds_intermediate`: holds the dataset when loaded into an "intermediate" format
+
+    The following properties inspect the user specified value
+
+    - `is_specified`: boolean value indicating if `user_spec` value indicates a user having specified a table
+    - `not_specified`: the opposite of `is_specified`
+
+    The remaining properties and method require the `ds_intermediate` attribute to be populated with
+    a table in either of the the `pandas.DataFrame` or `pyarrow.Table` format.
+
+    - `num_rows`: number of rows in table
+    - `num_columns`: number of columns in the table
+    - `get_ds_info()`: returns a string describing various metadata about the table
+    - `log_metadata()`: given a logger, log select metadata at the info and debug levels
+    - `to_arrow()`: get table in `pyarrow.Table` format
+    - `to_pandas()`: get table in `pandas.DataFrame` format
+
+
+    Subclasses must
+
+    - store values in attributes as needed
+    - and then call the superclass constructor
+    - implement the `validate_user_spec()` method
     """
 
-    def __init__(self, name, user_spec, mandatory=True):
+    def __init__(
+            self,
+            name,
+            user_spec,
+            mandatory=True,
+    ):
         self.name = name
         self.user_spec = user_spec
         self.ds_intermediate = None
@@ -61,11 +98,12 @@ class GensysDataset(ABC):
 
     @property
     def is_specified(self):
-        """Whether or not a dataset was specified by the user."""
+        """Whether or not a table is considered specified by the user."""
         return self.user_spec is not None
 
     @property
     def not_specified(self):
+        """Whether or not a table is considered "not specified"."""
         return not self.is_specified
 
     @property
@@ -142,10 +180,87 @@ class GensysDataset(ABC):
     def validate_user_spec(self):
         """Validate the user specification."""
 
-class GensysInputDataset(GensysDataset):
+class StcInputTable(StcTable):
+    """Wrapper for input tables.
+
+    This class extends on the `StcTable` class only by implementing a validation method
+    that ensures mandatory datasets are specified.
+    """
+
+    def __init__(
+            self,
+            name,
+            user_spec,
+            mandatory=True,
+    ):
+        super().__init__(
+            name=name,
+            user_spec=user_spec,
+            mandatory=mandatory,
+        )
+
+    def validate_user_spec(self):
+        """Validate the user specification."""
+        # disallow specifying None for mandatory input datasets
+        if self.mandatory is True and self.not_specified:
+            mesg = _("Mandatory dataset '{}' must be specified").format(self.name)
+            raise ValueError(mesg)
+
+class StcOutputTable(StcTable):
+    """Wrapper for output tables.
+
+    This class extends on the `StcTable` class by implementing the `validate_user_spec()` method
+    and adding the following attributes
+
+    - `user_output`: a place to store output datasets in the formated requested in `user_spec`
+    - `requested_by_default`: whether a dataset should be generated even when it is not mandatory and is `not_specified`
+    """
+
+    def __init__(
+            self,
+            name,
+            user_spec,
+            mandatory=True,
+            requested_by_default=True,
+    ):
+        self.user_output = None
+        self.requested_by_default = requested_by_default
+        super().__init__(
+            name=name,
+            user_spec=user_spec,
+            mandatory=mandatory,
+        )
+
+    @property
+    def is_requested(self):
+        """Whether the output dataset is requested to be generated by C code.
+
+        If mandatory it is always considered to be requested.
+        Otherwise, this is determined by the value of `user_spec`
+          - `None` means *use default* (default is stored in `requested_by_default`)
+          - `False` means it is not requested
+          - any other value is means it is requested
+            - for example: `True`, `"pyarrow table"`, `"out.parquet"`
+        """
+        if self.mandatory:
+            return True
+
+        if self.not_specified:
+            return self.requested_by_default
+
+        return self.user_spec is not False
+
+    def validate_user_spec(self):
+        """Validate the user specification."""
+        # disallow specifying False for mandatory output datasets
+        if self.mandatory is True and self.user_spec is False:
+            mesg = _("Specifying `False` not allowed for mandatory dataset '{}'").format(self.name)
+            raise ValueError(mesg)
+
+class GensysInputDataset(StcInputTable):
     """Wrapper for procedure input datasets.
 
-    Please also read super-class (`GensysDataset`) documentation.
+    Please also read super-class (`StcTable`) documentation.
     """
 
     def __init__(self, name, input_dataset, mandatory=True):
@@ -182,9 +297,9 @@ class GensysInputDataset(GensysDataset):
 
     def validate_user_spec(self):
         """Validate the user specification."""
-        # currently handled by C code
+        # currently handled by C code, ignore superclass implementations
 
-class GensysOutputDataset(GensysDataset):
+class GensysOutputDataset(StcOutputTable):
     """Wrapper for procedure output datasets.
 
     INTENDED USE:
@@ -197,7 +312,7 @@ class GensysOutputDataset(GensysDataset):
         `requested_by_default` - whether or not to produce, when unspecified by user
         `user_output` - output dataset in user requested format (or user_spec when written to file)
 
-    Please also read super-class (`GensysDataset`) documentation.
+    Please also read super-class (`StcTable`) documentation.
     """
 
     def __init__(self, name, output_specification, mandatory=True, requested_by_default=True):
@@ -207,34 +322,12 @@ class GensysOutputDataset(GensysDataset):
         self.c_array = None
         self.c_output = None
 
-        self.user_output = None
-
-        self.requested_by_default = requested_by_default
-
         super().__init__(
             name=name,
             user_spec=output_specification,
             mandatory=mandatory,
+            requested_by_default=requested_by_default,
         )
-
-    @property
-    def is_requested(self):
-        """Whether the output dataset is requested to be generated by C code.
-
-        If mandatory it is always considered to be requested.
-        Otherwise, this is determined by the value of `user_spec`
-          - `None` means *use default* (`requested_by_default`)
-          - `False` means it is not requested
-          - any other value is means it is requested
-            - for example: `True`, `"pyarrow table"`, `"out.parquet"`
-        """
-        if self.mandatory:
-            return True
-
-        if self.not_specified:
-            return self.requested_by_default
-
-        return self.user_spec is not False
 
     def init_c_args(self):
         """Low-level preparation of C output dataset arguments.
@@ -279,13 +372,6 @@ class GensysOutputDataset(GensysDataset):
         self.array = None
         self.c_schema = None
         self.c_array = None
-
-    def validate_user_spec(self):
-        """Validate the user specification."""
-        # disallow specifying False for mandatory output datasets
-        if self.mandatory is True and self.user_spec is False:
-            mesg = _("Specifying `False` not allowed for mandatory dataset '{}'").format(self.name)
-            raise ValueError(mesg)
 
 def c_argtype_input_dataset():
     """Return the *type* of argument C code uses for input datasets."""
@@ -352,22 +438,13 @@ def interm_from_input_file(dataset_ref, log):
 
     # get file extension and call the appropriate loader function
     fn_ext = Path(dataset_ref).suffix
-    if fn_ext in tc.file_ext_sas:
-        # CONTEXT: Loading <file format> file into <object format>
-        log_lcl.debug(_("Loading {} file into `{}`").format("SAS Dataset", "pandas.DataFrame"))
-        return tc.DF_from_sas_file(dataset_ref)
-    if fn_ext in tc.file_ext_parquet:
-        log_lcl.debug(_("Loading {} file into `{}`").format("Parquet", "pyarrow.Table"))
-        return tc.PAT_from_parquet_file(dataset_ref)
-
-    if fn_ext in tc.file_ext_csv:
-        log_lcl.debug(_("Loading {} file into `{}`").format("CSV", "pyarrow.Table"))
-        log_lcl.warning(_("csv files are not recommended for input due to low numeric precision and inconsistent data types"))
-        return tc.PAT_from_csv_file(dataset_ref)
-
-    if fn_ext in tc.file_ext_feather:
-        log_lcl.debug(_("Loading {} file into `{}`").format("Feather", "pyarrow.Table"))
-        return tc.PAT_from_feather_file(dataset_ref)
+    for fmt_name, dest_fmt, file_exts, load_func, warn_text in SUPPORTED_INPUT_FORMATS:
+        if fn_ext in file_exts:
+            # CONTEXT: Loading <file format> file into <object format>
+            log_lcl.debug(_("Loading {} file into `{}`").format(fmt_name, dest_fmt))
+            if warn_text is not None:
+                log_lcl.warning(warn_text)
+            return load_func(dataset_ref)
 
     mesg = _("Input file type not supported: '{}'").format(fn_ext)
     raise TypeError(mesg)
@@ -409,9 +486,6 @@ def interm_to_output_file(dataset, destination, log):
     This function inspects the file extension defined in `destination` and selects the appropriate
     file converstion function.
 
-    Returns:
-      Upon successfully writing the dataset to file, the path of the written file is returned.
-
     Exceptions:
       If the requested output format is unsupported, a `ValueError` is raised.
 
@@ -419,34 +493,32 @@ def interm_to_output_file(dataset, destination, log):
     log_lcl = lg.get_stack_logger(log)
     log_lcl.info(_("Writing dataset to file: '{}'").format(destination))
 
-    # get output file's extension (including the '.')
+    if not isinstance(dataset, (pd.DataFrame, pa.Table)):
+        mesg = _("Invalid type: `{}`, supports types: {}").format(str(type(dataset)), "`pandas.DataFrame`, `pyarrow.Table`")
+        log_lcl.error(mesg)
+        raise TypeError(mesg)
+
+    # get file extension and call the appropriate writer function
     fn_ext = Path(destination).suffix
+    for fmt_name, file_extensions, pat_func, df_func in SUPPORTED_OUTPUT_FORMATS:
+        if fn_ext in file_extensions:
+            # CONTEXT: Saving dataset to <file format> file: '<file path>'
+            log_lcl.debug(_("Saving dataset to {} file: '{}'").format(fmt_name, destination))
+            if isinstance(dataset, pa.Table):
+                if pat_func is None:
+                    df_func(tc.PAT_to_DF(dataset), destination)
+                else:
+                    pat_func(dataset, destination)
+                return
+            if isinstance(dataset, pd.DataFrame):
+                if df_func is None:
+                    pat_func(tc.DF_to_PAT(dataset), destination)
+                else:
+                    df_func(dataset, destination)
+                return
 
-    # determin output type and write output
-    if fn_ext in tc.file_ext_parquet:  # FILE_TYPE: parquet
-        # CONTEXT: Saving dataset to <file format> file: '<file path>'
-        log_lcl.debug(_("Saving dataset to {} file: '{}'").format("Parquet", destination))
-        if isinstance(dataset, pa.Table):
-            tc.PAT_to_parquet_file(dataset, destination)
-        elif isinstance(dataset, pd.DataFrame):
-            tc.DF_to_parquet_file(dataset, destination)
-    elif fn_ext in tc.file_ext_feather:  # FILE_TYPE: feather
-        log_lcl.debug(_("Saving dataset to {} file: '{}'").format("Feather", destination))
-        if isinstance(dataset, pa.Table):
-            tc.PAT_to_feather_file(dataset, destination)
-        elif isinstance(dataset, pd.DataFrame):
-            tc.DF_to_feather_file(dataset, destination)
-    elif fn_ext in tc.file_ext_csv:  # FILE_TYPE: CSV
-        log_lcl.debug(_("Saving dataset to {} file: '{}'").format("CSV", destination))
-        if isinstance(dataset, pa.Table):
-            tc.PAT_to_csv_file(dataset, destination)
-        elif isinstance(dataset, pd.DataFrame):
-            tc.DF_to_csv_file(dataset, destination)
-    else:  # FILE_TYPE: UNKNOWN!!
-        mesg = _("Output file type not supported: '{}'").format(fn_ext)
-        raise ValueError(mesg)
-
-    return destination
+    mesg = _("Output file type not supported: '{}'").format(fn_ext)
+    raise ValueError(mesg)
 
 def interm_to_PAT(dataset):
     if isinstance(dataset, pd.DataFrame):
@@ -458,7 +530,7 @@ def interm_to_PAT(dataset):
     mesg = _("Intermediate dataset's type not supported: `{}`").format(type(dataset).__name__)
     raise TypeError(mesg)
 
-def load_input_dataset(dataset, log):
+def load_input_dataset(dataset, log, cast_to_large_string: bool = True):
     """Inspect and (if applicable) load user specified input dataset into intermediate format.
 
     This function takes a user-provided input dataset object or file path and returns
@@ -477,6 +549,8 @@ def load_input_dataset(dataset, log):
 
     if dataset is None or isinstance(dataset, (pa.Table, pd.DataFrame)):
         log_lcl.debug(_("Input dataset type is `{}`, returning as-is").format(type(dataset)))
+        if cast_to_large_string and isinstance(dataset, pa.Table):
+            dataset = handle_arrow_string_data(ds=dataset, dest_type=pa.large_string())
         return dataset
 
     # dataset parameter requires some processing if it is a string or path
@@ -494,7 +568,10 @@ def load_input_dataset(dataset, log):
         if dataset_path.exists():
             # Its a file, load dataset from file
             log_lcl.debug(_("Input dataset is file path: '{}'").format(dataset_path))
-            return interm_from_input_file(dataset_path, log_lcl)
+            ds_loaded = interm_from_input_file(dataset_path, log_lcl)
+            if cast_to_large_string:
+                ds_loaded = handle_arrow_string_data(ds=ds_loaded, dest_type=pa.large_string())
+            return ds_loaded
 
         if dataset_path.parent.exists():
             # The full path doesn't resolve, but the folder exists
@@ -531,7 +608,7 @@ def unpack_output_dataset(dataset):
 
     return pa_t
 
-def write_output_dataset(dataset, destination, log):
+def write_output_dataset(dataset, destination, log, default_format=None):
     """Output dataset (`dataset`) according to user specification (`destination`).
 
     Handle converstion from intermediate-format to user specified output format.
@@ -547,6 +624,8 @@ def write_output_dataset(dataset, destination, log):
       - If `None` a Pandas DataFrame is returned
       - If valid path to a supported file type is provided, dataset written to file, path returned
 
+    `default_format` allows the caller to set a custom default output format.
+
     If certain custom exceptions occur during output, an attempt will be made to return a DataFrame of
     the output dataset.
       - `None` -> Return pandas DataFrame
@@ -556,11 +635,12 @@ def write_output_dataset(dataset, destination, log):
     """
     log_lcl = lg.get_stack_logger(log)
     if destination is None or destination is True:
+        dest = default_format if default_format is not None else tc.get_default_output_spec()
         # default action: `None`- implicitly requested default type, `True`-explicitly requested default type
-        log_lcl.debug(_("No destination specified, returning default format: '{}'").format(tc.get_default_output_spec()))
+        log_lcl.debug(_("No destination specified, returning default format: '{}'").format(dest))
         return write_output_dataset(
             dataset=dataset,
-            destination=tc.get_default_output_spec(),
+            destination=dest,
             log=log,
         )
 
@@ -593,7 +673,8 @@ def write_output_dataset(dataset, destination, log):
             log_lcl.debug(_("No directory specified for output file, using current directory: '{}'").format(str(dst.parent)))
 
         # Arrived here? Must be a valid file path
-        return interm_to_output_file(dataset, str(dst), log_lcl)
+        interm_to_output_file(dataset, str(dst), log_lcl)
+        return str(dst)
 
     mesg = _("Requested output options unrecognized, type: `{}`").format(type(destination).__name__)
     raise ValueError(mesg)

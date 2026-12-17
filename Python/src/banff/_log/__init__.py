@@ -1,4 +1,7 @@
-from banff._common.src._log import log_levels
+from banff._common.src._log import (
+    capture,
+    log_levels,
+)
 from banff._common.src._log.gensys_logger import (
     SpecialFormatter,  # used by Banff Processor
     get_top_logger,

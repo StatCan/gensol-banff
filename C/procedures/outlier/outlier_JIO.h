@@ -33,6 +33,8 @@ typedef enum __user_parameter_order {
     UPO_METHOD,
     UPO_SIDE,
     UPO_SIGMA,
+    UPO_LOWER_P,
+    UPO_UPPER_P,
     UPO_UNIT_ID,
     UPO_WEIGHT,
     UPO_BY,
@@ -95,6 +97,8 @@ typedef struct __SP_outlier {
     UP_NAME method;
     UP_NAME side;
     UP_NAME sigma;
+    UP_INT lower_p;
+    UP_INT upper_p;
     UP_QS unit_id;
     UP_QS weight;
     UP_QS by;

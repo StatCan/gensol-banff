@@ -77,6 +77,8 @@ IO_RETURN_CODE SP_init(
     PARM_init(&sp->spg, UPO_METHOD,              (PARM_generic*) &sp->method,             BPN_METHOD,                 IOPT_NAME_STRING);
     PARM_init(&sp->spg, UPO_SIDE,                (PARM_generic*) &sp->side,               BPN_SIDE,                   IOPT_NAME_STRING);
     PARM_init(&sp->spg, UPO_SIGMA,               (PARM_generic*) &sp->sigma,              BPN_SIGMA,                  IOPT_NAME_STRING);
+    PARM_init(&sp->spg, UPO_LOWER_P,             (PARM_generic*) &sp->lower_p,            BPN_LOWER_P,                IOPT_INT);
+    PARM_init(&sp->spg, UPO_UPPER_P,             (PARM_generic*) &sp->upper_p,            BPN_UPPER_P,                IOPT_INT);
     PARM_init(&sp->spg, UPO_UNIT_ID,             (PARM_generic*) &sp->unit_id,            BPN_UNIT_ID,                IOPT_STRING);
     PARM_init(&sp->spg, UPO_WEIGHT,              (PARM_generic*) &sp->weight,             BPN_WEIGHT,                 IOPT_STRING);
     PARM_init(&sp->spg, UPO_BY,                  (PARM_generic*) &sp->by,                 BPN_BY,                     IOPT_STRING);

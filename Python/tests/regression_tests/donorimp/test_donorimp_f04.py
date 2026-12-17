@@ -11,10 +11,10 @@ import banff.testing as banfftest
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f04_a(capfd, donorimp_indata_02, donorimp_instatus_13):
+def test_donorimp_f04_a(donorimp_indata_02, donorimp_instatus_13):
     """ IDENT not character
     """
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_13,
         outdata=None,
@@ -32,7 +32,6 @@ def test_donorimp_f04_a(capfd, donorimp_indata_02, donorimp_instatus_13):
         data_excl_var="toexcl",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'ident' in list 'unit_id' (instatus dataset) must be character, but it is numeric."
@@ -43,10 +42,10 @@ def test_donorimp_f04_a(capfd, donorimp_indata_02, donorimp_instatus_13):
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f04_b(capfd, donorimp_indata_02, donorimp_instatus_14):
+def test_donorimp_f04_b(donorimp_indata_02, donorimp_instatus_14):
     """ FIELDID not character
     """
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_14,
         outdata=None,
@@ -64,7 +63,6 @@ def test_donorimp_f04_b(capfd, donorimp_indata_02, donorimp_instatus_14):
         data_excl_var="toexcl",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'FIELDID' in list 'instatus variables' (instatus dataset) must be character, but it is numeric."
@@ -75,11 +73,11 @@ def test_donorimp_f04_b(capfd, donorimp_indata_02, donorimp_instatus_14):
 @pytest.mark.j_ITSLMBANFF_154
 @pytest.mark.m_pass
 @pytest.mark.m_auto_pass
-def test_donorimp_f04_c(capfd, donorimp_indata_02, donorimp_instatus_15):
+def test_donorimp_f04_c(donorimp_indata_02, donorimp_instatus_15):
     """ STATUS not character
     """
     #Create Banff call
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_15,
         outdata=None,
@@ -97,7 +95,6 @@ def test_donorimp_f04_c(capfd, donorimp_indata_02, donorimp_instatus_15):
         data_excl_var="toexcl",
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=False,
         expected_error_count=1,
         msg_list_contains_exact="ERROR: Variable 'STATUS' in list 'instatus variables' (instatus dataset) must be character, but it is numeric."

@@ -3,13 +3,13 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_c03_a(capfd, donorimp_indata_03, donorimp_instatus_02, donorimp_outdata_01):
+def test_donorimp_c03_a(donorimp_indata_03, donorimp_instatus_02, donorimp_outdata_01):
     """The exclusion variable should take the value 'E' if a donor is to be excluded.  
     If the value of the exclusion variable is something other than 'E', the 
     corresponding observation should not be excluded from the pool of donors.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_03,
         instatus=donorimp_instatus_02,
@@ -26,7 +26,6 @@ def test_donorimp_c03_a(capfd, donorimp_indata_03, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         expected_outdata=donorimp_outdata_01
     )

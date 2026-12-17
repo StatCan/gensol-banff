@@ -3,12 +3,12 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_p01_a(capfd, donorimp_indata_02, donorimp_instatus_09, donorimp_outdonormap_empty):
+def test_donorimp_p01_a(donorimp_indata_02, donorimp_instatus_09, donorimp_outdonormap_empty):
     """When the RANDOM option is not specified, values should not be imputed to 
     recipients without matching fields. 
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_02,
         instatus=donorimp_instatus_09,
@@ -25,7 +25,6 @@ def test_donorimp_p01_a(capfd, donorimp_indata_02, donorimp_instatus_09, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains=[
             """Number of valid observations ......................:       3     100.00%

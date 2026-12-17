@@ -296,9 +296,17 @@ Cette nouvelle table est désactivée par défaut. Spécifiez `True` ou toute au
 
 *Imputation de masse* produit une table `outstatus` avec l'indicateur `IMAS`.
 
-##### Modifications apportées à *Outlier* `outstatus`
+##### Modifications apportées à *Outlier* 
+
+###### `outstatus`
 
 *Outlier* génère désormais une table `outstatus` standardisée. Les données qui ont été supprimées de `outstatus` sont disponibles dans la nouvelle table facultative `outstatus_detailed`. Cette nouvelle table contient les variables `<unit_id>`, `FIELDID`, `OUTLIER_STATUS` (anciennement `OUTSTATUS`, à ne pas confondre avec la variable *`status`* de la table `oustatus`) et toutes les variables activées en spécifiant `outlier_stats=True`. La table est activée par défaut. Spécifiez `False` pour la désactiver.
+
+###### Détection des valeurs aberrantes
+
+La version 3.2.0 apporte plusieurs modifications à la procédure `outlier`, à la fois pour ajouter des fonctionnalités et pour simplifier les entrées. Celles-ci sont documentées dans le [guide de la procédure de détection des valeurs aberrantes](./Procedure%20Guides/outlier.md) et résumées ci-dessous.
+  * Pour la méthode de détection des valeurs aberrantes HB, les nouveaux paramètres `lower_p` et `upper_p` permettent aux utilisateurs de remplacer les distances interquartiles $(M-Q1)$ et $(Q3-M)$ par la distance entre la médiane et un centile inférieur (`lower_p`) ou supérieur (`upper_p`) spécifié par l’utilisateur.
+  * Par souci de clarté et de cohérence entre les méthodes de détection des valeurs aberrantes, les valeurs acceptées pour le paramètre `method` sont désormais limitées à « SG » pour la détection des valeurs aberrantes par la méthode Sigma-Gap et à « HB » (nouveau) pour la détection des valeurs aberrantes par la méthode Hidiroglou-Berthelot. Les valeurs précédemment acceptées « CURRENT », « CU », « C », « HISTORIC », « HT », « H », « RATIO », « R », « SIGMAGAP » et « S » ne sont plus acceptées et généreront une erreur si elles sont spécifiées. Notez que toutes les fonctionnalités sont conservées ; les utilisateurs peuvent toujours appliquer la méthode HB aux ratios et aux tendances historiques en spécifiant les paramètres `with_var` et/ou `indata_hist`, comme indiqué dans le guide de procédure sur les valeurs aberrantes accessible via le lien ci-dessus.
 
 ## Autres options d'exécution Python
 

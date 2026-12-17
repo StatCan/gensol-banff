@@ -3,11 +3,11 @@ import banff.testing as banfftest
 
 @pytest.mark.m_pass_as_is
 @pytest.mark.m_auto_pass
-def test_donorimp_k01_a(capfd, donorimp_indata_06, donorimp_instatus_02, donorimp_outdonormap_01):
+def test_donorimp_k01_a(donorimp_indata_06, donorimp_instatus_02, donorimp_outdonormap_01):
     """If post_edits are not specified, then the edits should be used as postedits.
     """
 
-    banfftest.pytest_donorimp(
+    banfftest.donorimp(
         # Procedure Parameters
         indata=donorimp_indata_06,
         instatus=donorimp_instatus_02,
@@ -24,7 +24,6 @@ def test_donorimp_k01_a(capfd, donorimp_indata_06, donorimp_instatus_02, donorim
         ,
 
         # Test Parameters
-        pytest_capture=capfd,
         rc_should_be_zero=True,
         msg_list_contains_exact="NOTE: No post_edits have been specified. edits will be taken as post_edits.",
         expected_outdonormap=donorimp_outdonormap_01
