@@ -4,7 +4,7 @@ on:
 jobs:   
   test_windows:       
     name: "test windows"
-    runs-on: windows-2019
+    runs-on: windows-2022
     # not able to use containers on windows
     strategy:
       matrix:        
